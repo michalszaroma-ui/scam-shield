@@ -43,7 +43,7 @@ public class ViewCaseFrame extends javax.swing.JFrame {
                   
     }
 
-    ViewCaseFrame(SupportMenuFrame aThis) {
+    public ViewCaseFrame(SupportMenuFrame aThis) {
         this();
     }
               

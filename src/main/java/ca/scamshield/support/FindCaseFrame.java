@@ -18,7 +18,9 @@ public class FindCaseFrame extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FindCaseFrame.class.getName());
     private javax.swing.JFrame parentWindow;
+
     private CaseList caseList = new CaseList();
+
 
     public FindCaseFrame() {
         initComponents();
@@ -26,8 +28,10 @@ public class FindCaseFrame extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }
 
-    FindCaseFrame(SupportMenuFrame aThis) {
+    public FindCaseFrame(SupportMenuFrame parentWindow) {
         this();
+        this.parentWindow=parentWindow;
+        this.caseList=parentWindow.getCaseList();
     }
 
     /**
@@ -216,22 +220,22 @@ public class FindCaseFrame extends javax.swing.JFrame {
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
-                layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addComponent(pnlHeader, javax.swing.GroupLayout.DEFAULT_SIZE, 814, Short.MAX_VALUE)
-                        .addComponent(pnlFooter, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGroup(layout.createSequentialGroup()
-                                .addContainerGap()
-                                .addComponent(pnlButtons, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addContainerGap())
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(pnlHeader, javax.swing.GroupLayout.DEFAULT_SIZE, 814, Short.MAX_VALUE)
+            .addComponent(pnlFooter, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(pnlButtons, javax.swing.GroupLayout.DEFAULT_SIZE, 802, Short.MAX_VALUE)
+                .addContainerGap())
         );
         layout.setVerticalGroup(
-                layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGroup(layout.createSequentialGroup()
-                                .addComponent(pnlHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(pnlButtons, javax.swing.GroupLayout.DEFAULT_SIZE, 423, Short.MAX_VALUE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(pnlFooter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addComponent(pnlHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(pnlButtons, javax.swing.GroupLayout.DEFAULT_SIZE, 423, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(pnlFooter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
         setBounds(0, 0, 814, 608);
@@ -245,11 +249,17 @@ public class FindCaseFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnBackActionPerformed
 
     private void btnMarkResolvedActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMarkResolvedActionPerformed
-        if (txtCaseId.getText().trim().isEmpty()) {
+        String caseId=txtCaseId.getText().trim();
+        
+        if (caseId.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Enter a case ID first.");
-
-        } else {
-            jTextArea1.append("\nStatus: Reolved");
+            return;
+        } 
+        if(caseList.markCaseResolved(caseId)){
+            jTextArea1.setText(caseList.findById(caseId).toString());
+            JOptionPane.showMessageDialog(this,"Case marked as resolved,");
+        }else{
+            jTextArea1.setText("No case found with ID: " + caseId);
         }//GEN-LAST:event_btnMarkResolvedActionPerformed
     }
 
@@ -257,9 +267,15 @@ public class FindCaseFrame extends javax.swing.JFrame {
         String caseId = txtCaseId.getText().trim();
         if (caseId.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Enter a case ID.");
-        } else {
-            jTextArea1.setText("Searching for Case ID: " + caseId);
-        }
+            return;
+        } 
+        SupportCase supportCase=caseList.findById(caseId);
+        if(supportCase == null){
+            jTextArea1.setText("No Case found with ID: " + caseId);
+            }
+            else {
+            jTextArea1.setText(supportCase.toString());
+            }
     }//GEN-LAST:event_btnSearchActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed

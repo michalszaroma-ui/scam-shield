@@ -10,7 +10,7 @@ public class FinancialLossCase extends SupportCase{
     private double amountLost;
     private String paymentMethod;
     
-    public FinancialLossCase(String caseId,String description,double amountLost,String paymentmethod){
+    public FinancialLossCase(String caseId,String description,double amountLost,String paymentMethod){
         super(caseId,description);
           
         this.amountLost=amountLost;
@@ -26,7 +26,7 @@ public class FinancialLossCase extends SupportCase{
     @Override
     public String getRecoveryAdvice() {
         return "Contact your payment provider to report the transaction"
-                + "and ask about recovery options.Keep payment records "
+                + "and ask about recovery options. Keep payment records "
                 + "and copies of messages as evidence.";
     }
     @Override

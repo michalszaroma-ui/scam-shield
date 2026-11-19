@@ -86,6 +86,9 @@ public class CaseList {
                     continue;
                 }
                 String[] data=line.split("\\|",-1);
+                for(int i=0;i< data.length;i++){
+                    data[i]=data[i].trim();
+                }
                                  
                 if(data.length < 5){
                     throw new IOException("Incomplete case Details.");
@@ -95,10 +98,10 @@ public class CaseList {
                 SupportCase supportCase;
                 
             
-                if(!caseId.matches("(FL|AH|IT|OT)(0[1-9]|1[0-2])[0-9]{2}")){
+                if(!caseId.matches("(FL|AH|IT|PH|OS|IN|RO|JS|IM)(0[1-9]|1[0-2])[0-9]{2}")){
                     throw new IOException("Invalid case ID in file.");
                 }
-                    if(data.equals("Financial Loss")){
+                    if(data[0].equals("Financial Loss")){
                         if(data.length != 6){
                         throw new IOException("Invalid financial loss details.");
                     }
@@ -114,17 +117,65 @@ public class CaseList {
                             
                     } else if (data[0].equals("Account Hack")){
                         if(data.length !=6){
+                            throw new IOException("Invalid account hack details.");
+                        }
+                        if (!data[5].equalsIgnoreCase("true")
+                                && !data[5].equalsIgnoreCase("false")){
                             throw new IOException("Invalid access restored value.");
                         }
                     AccountHackCase accountCase=new AccountHackCase(caseId,description,data[4]);
                             
                     accountCase.setAccessRestored(Boolean.parseBoolean(data[5]));
                           supportCase=accountCase;
-                            
-                      }else {
-                            throw new IOException("Unknown case type.");
-                    }   
-                    if(!data[3].equalsIgnoreCase("True")&& !data[3].equalsIgnoreCase("false")){
+                          
+                     }else if (data[0].equals("Phishing")){
+                    if(data.length !=6){
+                        throw new IOException("Invalid phishing details.");
+                    }
+                    supportCase=new PhishingCase(caseId,description,data[4],data[5]);
+                     }else if (data[0].equals("Online Shopping")){
+                    if(data.length !=6){
+                        throw new IOException("Invalid online shoppping details.");
+                    }
+                    supportCase=new OnlineShoppingCase(caseId,description,data[4],
+                            Double.parseDouble(data[5]));
+                         
+                         
+                     }else if (data[0].equals("Investment")){
+                    if(data.length !=6){
+                        throw new IOException("Invalid investment details.");
+                    }
+                    supportCase=new InvestmentCase(caseId,description,data[4],
+                            Double.parseDouble(data[5]));
+                         
+                       
+                     }else if (data[0].equals("Romance")){
+                    if(data.length !=6){
+                        throw new IOException("Invalid romance details.");
+                    }
+                    supportCase=new RomanceCase(caseId,description,
+                            Double.parseDouble(data[4]), data[5]);
+                         
+                     }else if (data[0].equals("JobScam")){
+                    if(data.length !=6){
+                        throw new IOException("Invalid job scam details.");
+                    }
+                    supportCase=new JobScamCase(
+                    caseId,description,data[4],
+                            Double.parseDouble(data[5]));
+                    
+                    }else if (data[0].equals("Impersonation")){
+                    if(data.length !=6){
+                        throw new IOException("Invalid impersonation details.");
+                    }
+                    supportCase=new ImpersonationCase(
+                    caseId,description,data[4],data[5]);
+                    }else{
+                    throw new IOException("Unknown case type.");
+                    }
+                    
+                        //Restore case status
+                    if(!data[3].equalsIgnoreCase("true")&& !data[3].equalsIgnoreCase("false")){
                         throw new IOException("Invalid resolved value");
                     }
                         if(Boolean.parseBoolean(data[3])){
@@ -139,14 +190,15 @@ public class CaseList {
                        loadedCases.add(supportCase);
                     }
                     if(input.ioException() != null){
-                        throw new IOException();
+                        throw new IOException("Could not read cases.",input.ioException());
                     }
-                    }catch (IllegalArgumentException e){
+                }catch (IllegalArgumentException e){
                         throw new IOException("Invalid case details in file.",e);
-                    }
-                     cases=loadedCases;   
+                }
+                cases=loadedCases;   
                     
         
-    }
+    
+        }
 }
 

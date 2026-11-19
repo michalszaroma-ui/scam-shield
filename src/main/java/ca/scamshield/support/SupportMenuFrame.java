@@ -25,6 +25,9 @@ public class SupportMenuFrame extends javax.swing.JFrame {
         getContentPane().setBackground(new java.awt.Color(245, 247, 250));
         setLocationRelativeTo(null);
     }
+    public CaseList getCaseList(){
+        return caseList;
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -36,7 +39,6 @@ public class SupportMenuFrame extends javax.swing.JFrame {
     private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
-        jPanel1 = new javax.swing.JPanel();
         pnlHeader = new javax.swing.JPanel();
         lblTitle = new javax.swing.JLabel();
         lblSubtitle = new javax.swing.JLabel();
@@ -51,17 +53,6 @@ public class SupportMenuFrame extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Scam Shield - Victim Support");
-
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 100, Short.MAX_VALUE)
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 100, Short.MAX_VALUE)
-        );
 
         pnlHeader.setBackground(new java.awt.Color(30, 58, 95));
         pnlHeader.setPreferredSize(new java.awt.Dimension(800, 90));
@@ -169,11 +160,6 @@ public class SupportMenuFrame extends javax.swing.JFrame {
                 .addContainerGap()
                 .addComponent(pnlButtons, javax.swing.GroupLayout.DEFAULT_SIZE, 777, Short.MAX_VALUE)
                 .addGap(31, 31, 31))
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(layout.createSequentialGroup()
-                    .addGap(0, 0, Short.MAX_VALUE)
-                    .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(0, 0, Short.MAX_VALUE)))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -183,11 +169,6 @@ public class SupportMenuFrame extends javax.swing.JFrame {
                 .addComponent(pnlButtons, javax.swing.GroupLayout.DEFAULT_SIZE, 417, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(pnlFooter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addGroup(layout.createSequentialGroup()
-                    .addGap(0, 0, Short.MAX_VALUE)
-                    .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGap(0, 0, Short.MAX_VALUE)))
         );
 
         setBounds(0, 0, 814, 608);
@@ -201,7 +182,7 @@ public class SupportMenuFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnBackActionPerformed
 
     private void btnOpenCaseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnOpenCaseActionPerformed
-        OpenCaseFrame frame=new OpenCaseFrame();
+        OpenCaseFrame frame=new OpenCaseFrame(this);
         frame.setLocationRelativeTo(this);
         frame.setVisible(true);
         this.setVisible(false);
@@ -251,7 +232,6 @@ public class SupportMenuFrame extends javax.swing.JFrame {
     private javax.swing.JButton btnFindCase;
     private javax.swing.JButton btnOpenCase;
     private javax.swing.JButton btnViewCases;
-    private javax.swing.JPanel jPanel1;
     private javax.swing.JLabel lblFooter;
     private javax.swing.JLabel lblHowToHelp;
     private javax.swing.JLabel lblSubtitle;

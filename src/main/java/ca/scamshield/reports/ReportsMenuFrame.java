@@ -9,18 +9,29 @@
  */
 package ca.scamshield.reports;
 
-import ca.scamshield.quiz.*;
 import ca.scamshield.MainMenuFrame;
+import ca.scamshield.ScamShieldStyle;
 
 public class ReportsMenuFrame extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ReportsMenuFrame.class.getName());
 
     public ReportsMenuFrame() {
-        initComponents();
-        getContentPane().setBackground(new java.awt.Color(245, 247, 250));
-        setLocationRelativeTo(null);
+    ScamShieldStyle.applyPage(this);     // white dotted page - must come BEFORE initComponents()
+    initComponents();
+
+    ScamShieldStyle.replaceHeader(pnlHeader, "Scam Reports",
+            "Scam Reports", "Report scams and warn others");
+    ScamShieldStyle.replaceFooter(pnlFooter, "Scam Reports", "Reports Menu");
+
+    for (javax.swing.JButton b : new javax.swing.JButton[]{btnSubmitReport, btnViewReports, btnSearchReports}) {
+        ScamShieldStyle.styleButton(b);
+        b.setFont(ScamShieldStyle.LABEL_FONT);
     }
+    ScamShieldStyle.styleButton(btnBack);
+
+    ScamShieldStyle.finishFrame(this);
+}
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -148,19 +159,18 @@ public class ReportsMenuFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnBackActionPerformed
 
     private void btnSubmitReportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSubmitReportActionPerformed
-        new SubmitReportFrame().setVisible(true);
-        this.dispose();
+         new SubmitReportGUI().setVisible(true);
+   this.dispose();
     }//GEN-LAST:event_btnSubmitReportActionPerformed
 
     private void btnViewReportsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnViewReportsActionPerformed
-        new ViewReportsFrame().setVisible(true);
-        this.dispose();
+        new ViewReportsGUI().setVisible(true);
+this.dispose();
     }//GEN-LAST:event_btnViewReportsActionPerformed
 
     private void btnSearchReportsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchReportsActionPerformed
-        new SearchReportsFrame().setVisible(true);
-        this.dispose();
-        this.dispose();
+        new ViewReportsGUI().setVisible(true);
+this.dispose();
     }//GEN-LAST:event_btnSearchReportsActionPerformed
 
     /**

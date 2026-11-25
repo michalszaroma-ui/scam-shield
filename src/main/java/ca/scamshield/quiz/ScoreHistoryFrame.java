@@ -16,25 +16,25 @@ public class ScoreHistoryFrame extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ScoreHistoryFrame.class.getName());
 
     public ScoreHistoryFrame() {
-    ScamShieldStyle.applyPage(this);
-    initComponents();
+        ScamShieldStyle.applyPage(this);
+        initComponents();
 
-    ScamShieldStyle.replaceHeader(pnlHeader, "Awareness Quiz",
-            "Score History", "See past attempts and your best score");
-    ScamShieldStyle.replaceFooter(pnlFooter, "Awareness Quiz", "Score History");
+        ScamShieldStyle.replaceHeader(pnlHeader, "Awareness Quiz",
+                "Score History", "See past attempts and your best score");
+        ScamShieldStyle.replaceFooter(pnlFooter, "Awareness Quiz", "Score History");
 
-    ScamShieldStyle.styleBox(pnlSearch, "Search");
-    ScamShieldStyle.styleBox(pnlAttempts, "Past Attempts");
+        ScamShieldStyle.styleBox(pnlSearch, "Search");
+        ScamShieldStyle.styleBox(pnlAttempts, "Past Attempts");
 
-    ScamShieldStyle.stylePrimaryButton(btnSearch);
-    for (javax.swing.JButton b : new javax.swing.JButton[]{btnShowAll, btnBack}) {
-        ScamShieldStyle.styleButton(b);
+        ScamShieldStyle.stylePrimaryButton(btnSearch);
+        for (javax.swing.JButton b : new javax.swing.JButton[]{btnShowAll, btnBack}) {
+            ScamShieldStyle.styleButton(b);
+        }
+        txtName.setBorder(ScamShieldStyle.fieldBorder());
+        lblBestScore.setForeground(ScamShieldStyle.LOGO_BLUE);
+
+        ScamShieldStyle.finishFrame(this);
     }
-    txtName.setBorder(ScamShieldStyle.fieldBorder());
-    lblBestScore.setForeground(ScamShieldStyle.LOGO_BLUE);
-
-    ScamShieldStyle.finishFrame(this);
-}
 
     /**
      * This method is called from within the constructor to initialize the form.

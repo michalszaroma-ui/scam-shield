@@ -14,10 +14,10 @@ package ca.scamshield.quiz;
  */
 public class TrueFalseQuestion extends Question {
 
-    private boolean correctAnswer;   
+    private boolean correctAnswer;
 
     public TrueFalseQuestion(String questionText, String topic, String explanation,
-                             boolean correctAnswer) {
+            boolean correctAnswer) {
         super(questionText, topic, explanation);
         this.correctAnswer = correctAnswer;
     }
@@ -34,7 +34,7 @@ public class TrueFalseQuestion extends Question {
 
     @Override
     public String[] getOptions() {
-        return new String[] {"True", "False"};
+        return new String[]{"True", "False"};
     }
 
     @Override

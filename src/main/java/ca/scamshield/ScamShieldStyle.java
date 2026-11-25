@@ -6,7 +6,7 @@
  *  18/11/2026
  *
  *  @author Ines Khabkhabi (original design and ReportsStyle class)
- *  @author Michal Szaroma, YourStudentID (shared version for NetBeans forms)
+ *  
  *
  *  Shared look for every Scam Shield screen, based on Ines's ReportsStyle:
  *  a white page with a dotted pattern, the logo, a blue title with a green
@@ -62,8 +62,9 @@ public final class ScamShieldStyle {
     }
 
     // ================= For screens built as NetBeans forms =================
-
-    /** Gives a screen the white dotted page. Call this BEFORE initComponents(). */
+    /**
+     * Gives a screen the white dotted page. Call this BEFORE initComponents().
+     */
     public static void applyPage(JFrame frame) {
         JPanel page = new JPanel() {
             @Override
@@ -81,18 +82,23 @@ public final class ScamShieldStyle {
         page.setBorder(BorderFactory.createEmptyBorder(14, 24, 10, 24));
         frame.setContentPane(page);
     }
-    
-        // Every Scam Shield window is the same size
+
+    // Every Scam Shield window is the same size
     public static final int FRAME_WIDTH = 900;
     public static final int FRAME_HEIGHT = 720;
 
-    /** Call at the END of the constructor: same size for every screen, centred. */
+    /**
+     * Call at the END of the constructor: same size for every screen, centred.
+     */
     public static void finishFrame(JFrame frame) {
         frame.setSize(FRAME_WIDTH, FRAME_HEIGHT);
         frame.setLocationRelativeTo(null);
     }
 
-    /** Swaps the contents of a screen's old header panel for the logo, title and info bar. */
+    /**
+     * Swaps the contents of a screen's old header panel for the logo, title and
+     * info bar.
+     */
     public static void replaceHeader(JPanel oldHeader, String section, String title, String subtitle) {
         oldHeader.removeAll();
         oldHeader.setOpaque(false);
@@ -101,7 +107,10 @@ public final class ScamShieldStyle {
         oldHeader.add(createHeader(section, title, subtitle), BorderLayout.CENTER);
     }
 
-    /** Swaps the contents of a screen's old footer panel for the thin line and footer text. */
+    /**
+     * Swaps the contents of a screen's old footer panel for the thin line and
+     * footer text.
+     */
     public static void replaceFooter(JPanel oldFooter, String section, String screenName) {
         oldFooter.removeAll();
         oldFooter.setOpaque(false);
@@ -110,7 +119,9 @@ public final class ScamShieldStyle {
         oldFooter.add(createFooter(section, screenName), BorderLayout.CENTER);
     }
 
-    /** The main action on a screen: blue button with white text. */
+    /**
+     * The main action on a screen: blue button with white text.
+     */
     public static void stylePrimaryButton(JButton button) {
         styleBase(button);
         button.setBackground(LOGO_BLUE);
@@ -118,7 +129,9 @@ public final class ScamShieldStyle {
         button.setBorder(BorderFactory.createEmptyBorder(9, 22, 9, 22));
     }
 
-    /** Other actions (Back, Clear...): white button with a blue outline. */
+    /**
+     * Other actions (Back, Clear...): white button with a blue outline.
+     */
     public static void styleButton(JButton button) {
         styleBase(button);
         button.setBackground(Color.WHITE);
@@ -128,7 +141,9 @@ public final class ScamShieldStyle {
                 BorderFactory.createEmptyBorder(8, 21, 8, 21)));
     }
 
-    /** A framed box with a green title, like "Add a Question". */
+    /**
+     * A framed box with a green title, like "Add a Question".
+     */
     public static void styleBox(JPanel box, String title) {
         TitledBorder border = BorderFactory.createTitledBorder(
                 BorderFactory.createLineBorder(LINE), title);
@@ -139,8 +154,10 @@ public final class ScamShieldStyle {
     }
 
     // ================= Building blocks (also used by hand-coded screens) =================
-
-    /** Logo, title in blue with a green line under it, and a light-green info bar. */
+    /**
+     * Logo, title in blue with a green line under it, and a light-green info
+     * bar.
+     */
     public static JPanel createHeader(String section, String title, String subtitle) {
         JPanel header = transparentPanel();
         header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
@@ -188,7 +205,10 @@ public final class ScamShieldStyle {
         return header;
     }
 
-    /** A thin line, then "Scam Shield · section" on the left and the screen name on the right. */
+    /**
+     * A thin line, then "Scam Shield · section" on the left and the screen name
+     * on the right.
+     */
     public static JPanel createFooter(String section, String screenName) {
         JPanel footer = transparentPanel();
         footer.setLayout(new BorderLayout());
@@ -238,7 +258,9 @@ public final class ScamShieldStyle {
                 BorderFactory.createEmptyBorder(3, 5, 3, 5));
     }
 
-    /** Navy header with white text and light-green stripes, like the proposal. */
+    /**
+     * Navy header with white text and light-green stripes, like the proposal.
+     */
     public static void styleTable(JTable table) {
         table.setFont(LABEL_FONT);
         table.setRowHeight(26);
@@ -246,7 +268,7 @@ public final class ScamShieldStyle {
         table.getTableHeader().setDefaultRenderer(new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable t, Object value, boolean selected,
-                                                           boolean focus, int row, int col) {
+                    boolean focus, int row, int col) {
                 JLabel cell = (JLabel) super.getTableCellRendererComponent(t, value, selected, focus, row, col);
                 cell.setBackground(LOGO_BLUE);
                 cell.setForeground(Color.WHITE);
@@ -258,7 +280,7 @@ public final class ScamShieldStyle {
         table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable t, Object value, boolean selected,
-                                                           boolean focus, int row, int col) {
+                    boolean focus, int row, int col) {
                 JLabel cell = (JLabel) super.getTableCellRendererComponent(t, value, selected, focus, row, col);
                 if (!selected) {
                     cell.setBackground(row % 2 == 0 ? Color.WHITE : ROW_GREEN);
@@ -270,7 +292,9 @@ public final class ScamShieldStyle {
         });
     }
 
-    /** A panel with no background of its own, so the dotted page shows through. */
+    /**
+     * A panel with no background of its own, so the dotted page shows through.
+     */
     public static JPanel transparentPanel() {
         JPanel panel = new JPanel();
         panel.setOpaque(false);

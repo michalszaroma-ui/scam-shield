@@ -16,28 +16,27 @@ public class ManageQuestionsFrame extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ManageQuestionsFrame.class.getName());
 
     public ManageQuestionsFrame() {
-    ScamShieldStyle.applyPage(this);     // white dotted page - must come BEFORE initComponents()
-    initComponents();
+        ScamShieldStyle.applyPage(this);     // white dotted page - must come BEFORE initComponents()
+        initComponents();
 
-    ScamShieldStyle.replaceHeader(pnlHeader, "Awareness Quiz",
-            "Manage Questions", "Add, search and delete quiz questions");
-    ScamShieldStyle.replaceFooter(pnlFooter, "Awareness Quiz", "Manage Questions");
+        ScamShieldStyle.replaceHeader(pnlHeader, "Awareness Quiz",
+                "Manage Questions", "Add, search and delete quiz questions");
+        ScamShieldStyle.replaceFooter(pnlFooter, "Awareness Quiz", "Manage Questions");
 
-    ScamShieldStyle.styleBox(pnlAdd, "Add a Question");
-    ScamShieldStyle.styleBox(pnlFind, "Find / Delete");
+        ScamShieldStyle.styleBox(pnlAdd, "Add a Question");
+        ScamShieldStyle.styleBox(pnlFind, "Find / Delete");
 
-    ScamShieldStyle.stylePrimaryButton(btnAdd);      // the main action is blue
-    for (javax.swing.JButton b : new javax.swing.JButton[]{btnClear, btnSearch, btnDelete, btnBack}) {
-        ScamShieldStyle.styleButton(b);
-    }
+        ScamShieldStyle.stylePrimaryButton(btnAdd);      // the main action is blue
+        for (javax.swing.JButton b : new javax.swing.JButton[]{btnClear, btnSearch, btnDelete, btnBack}) {
+            ScamShieldStyle.styleButton(b);
+        }
         for (javax.swing.JTextField f : new javax.swing.JTextField[]{
             txtQuestion, txtOptionA, txtOptionB, txtOptionC, txtOptionD, txtExplanation, txtQuestionNo}) {
-        f.setBorder(ScamShieldStyle.fieldBorder());
+            f.setBorder(ScamShieldStyle.fieldBorder());
+        }
+
+        ScamShieldStyle.finishFrame(this);
     }
-    
-    
-    ScamShieldStyle.finishFrame(this);
-}
 
     /**
      * This method is called from within the constructor to initialize the form.

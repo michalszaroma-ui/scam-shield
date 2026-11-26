@@ -1,22 +1,26 @@
 /*
  *  ManageQuestionsFrame.java
  *
- *  Rev 1
+ *  Rev 2
  *
- *  06/11/2026
+ *  26/11/2026
  *
  *  @author Michal Szaroma
  */
 package ca.scamshield.quiz;
 
 import ca.scamshield.ScamShieldStyle;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
 
 public class ManageQuestionsFrame extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ManageQuestionsFrame.class.getName());
 
+        private QuestionBank bank = new QuestionBank();   // loads saved questions from the file
+    
     public ManageQuestionsFrame() {
-        ScamShieldStyle.applyPage(this);     // white dotted page - must come BEFORE initComponents()
+        ScamShieldStyle.applyPage(this);     // white dotted page, must come BEFORE initComponents()
         initComponents();
 
         ScamShieldStyle.replaceHeader(pnlHeader, "Awareness Quiz",
@@ -33,11 +37,42 @@ public class ManageQuestionsFrame extends javax.swing.JFrame {
         for (javax.swing.JTextField f : new javax.swing.JTextField[]{
             txtQuestion, txtOptionA, txtOptionB, txtOptionC, txtOptionD, txtExplanation, txtQuestionNo}) {
             f.setBorder(ScamShieldStyle.fieldBorder());
+        
+        
         }
-
+        
+                showQuestions(bank.getAllQuestions());   // fill the list when the screen opens
+        
         ScamShieldStyle.finishFrame(this);
     }
 
+        // shows list of questions
+    private void showQuestions(ArrayList<Question> list) {
+        txaQuestions.setText("");
+        if (list.isEmpty()) {
+            txaQuestions.setText("No questions found.");
+            return;
+        }
+        for (Question q : list) {
+            txaQuestions.append(bank.getNumber(q) + ". " + q + "\n\n");
+        }
+        txaQuestions.setCaretPosition(0);   // scroll back to the top
+    }
+
+    // clears add question form
+    private void clearForm() {
+        txtQuestion.setText("");
+        txtOptionA.setText("");
+        txtOptionB.setText("");
+        txtOptionC.setText("");
+        txtOptionD.setText("");
+        txtExplanation.setText("");
+        cmbTopic.setSelectedIndex(0);
+        cmbType.setSelectedIndex(0);
+        cmbCorrect.setSelectedIndex(0);
+        txtQuestion.requestFocus();
+    }
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -321,6 +356,7 @@ public class ManageQuestionsFrame extends javax.swing.JFrame {
         btnAdd.setText("Add Question");
         btnAdd.setFocusPainted(false);
         btnAdd.setPreferredSize(new java.awt.Dimension(140, 35));
+        btnAdd.addActionListener(this::btnAddActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.gridy = 9;
@@ -334,6 +370,7 @@ public class ManageQuestionsFrame extends javax.swing.JFrame {
         btnClear.setText("Clear");
         btnClear.setFocusPainted(false);
         btnClear.setPreferredSize(new java.awt.Dimension(100, 35));
+        btnClear.addActionListener(this::btnClearActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 9;
@@ -366,6 +403,7 @@ public class ManageQuestionsFrame extends javax.swing.JFrame {
 
         btnSearch.setText("Search");
         btnSearch.setPreferredSize(new java.awt.Dimension(90, 30));
+        btnSearch.addActionListener(this::btnSearchActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
         gridBagConstraints.gridy = 0;
@@ -412,6 +450,7 @@ public class ManageQuestionsFrame extends javax.swing.JFrame {
         btnDelete.setText("Delete");
         btnDelete.setFocusPainted(false);
         btnDelete.setPreferredSize(new java.awt.Dimension(90, 30));
+        btnDelete.addActionListener(this::btnDeleteActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
         gridBagConstraints.gridy = 2;
@@ -478,6 +517,81 @@ public class ManageQuestionsFrame extends javax.swing.JFrame {
     private void cmbTopicActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbTopicActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_cmbTopicActionPerformed
+
+    private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
+                String text = txtQuestion.getText().trim();
+        String topic = (String) cmbTopic.getSelectedItem();
+        String type = (String) cmbType.getSelectedItem();
+        String correct = (String) cmbCorrect.getSelectedItem();
+        String explanation = txtExplanation.getText().trim();
+
+        if (text.isEmpty() || explanation.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter the question and an explanation.");
+            return;
+        }
+
+        Question q;
+        if (type.equals("Multiple Choice")) {
+            String[] options = {txtOptionA.getText().trim(), txtOptionB.getText().trim(),
+                                txtOptionC.getText().trim(), txtOptionD.getText().trim()};
+            for (String option : options) {
+                if (option.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Please fill in all four options.");
+                    return;
+                }
+            }
+            int correctIndex = "ABCD".indexOf(correct);     // A=0, B=1, rest -1
+            if (correctIndex == -1) {
+                JOptionPane.showMessageDialog(this, "For multiple choice, the correct answer must be A, B, C or D.");
+                return;
+            }
+            q = new MultipleChoiceQuestion(text, topic, explanation, options, correctIndex);
+        } else {
+            if (!correct.equals("True") && !correct.equals("False")) {
+                JOptionPane.showMessageDialog(this, "For true/false, the correct answer must be True or False.");
+                return;
+            }
+            q = new TrueFalseQuestion(text, topic, explanation, correct.equals("True"));
+        }
+
+        bank.addQuestion(q);                     // adds it to the ArrayList and saves the file
+        showQuestions(bank.getAllQuestions());
+        clearForm();
+        JOptionPane.showMessageDialog(this, "Question added.");
+    }//GEN-LAST:event_btnAddActionPerformed
+
+    private void btnClearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearActionPerformed
+               clearForm();
+    }//GEN-LAST:event_btnClearActionPerformed
+
+    private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
+                String topic = (String) cmbSearchTopic.getSelectedItem();
+        showQuestions(bank.searchByTopic(topic));
+    }//GEN-LAST:event_btnSearchActionPerformed
+
+    private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+                int number;
+        try {
+            number = Integer.parseInt(txtQuestionNo.getText().trim());
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Please enter a question number, e.g. 3.");
+            return;
+        }
+
+        int answer = JOptionPane.showConfirmDialog(this, "Delete question " + number + "?",
+                "Confirm delete", JOptionPane.YES_NO_OPTION);
+        if (answer != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        if (bank.removeQuestion(number)) {
+            txtQuestionNo.setText("");
+            showQuestions(bank.searchByTopic((String) cmbSearchTopic.getSelectedItem()));
+            JOptionPane.showMessageDialog(this, "Question " + number + " deleted.");
+        } else {
+            JOptionPane.showMessageDialog(this, "There is no question number " + number + ".");
+        }
+    }//GEN-LAST:event_btnDeleteActionPerformed
 
     /**
      * @param args the command line arguments

@@ -52,6 +52,6 @@ public abstract class Question implements Serializable {
 
     @Override
     public String toString() {
-        return "[" + topic + "]" + questionText + "(" + getType() + ")";
+        return "[" + topic + "] " + questionText + " (" + getType() + ")";
     }
 }

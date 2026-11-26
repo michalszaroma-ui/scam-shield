@@ -10,10 +10,13 @@
 package ca.scamshield.quiz;
 
 import ca.scamshield.ScamShieldStyle;
+import java.util.ArrayList;
+import javax.swing.JOptionPane;
 
 public class ScoreHistoryFrame extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ScoreHistoryFrame.class.getName());
+    private ScoreHistory history = new ScoreHistory();   // loads saved attempts from scores.dat
 
     public ScoreHistoryFrame() {
         ScamShieldStyle.applyPage(this);
@@ -33,7 +36,35 @@ public class ScoreHistoryFrame extends javax.swing.JFrame {
         txtName.setBorder(ScamShieldStyle.fieldBorder());
         lblBestScore.setForeground(ScamShieldStyle.LOGO_BLUE);
 
+        showAttempts(history.getAllAttempts());
+        showBestScore();
+
         ScamShieldStyle.finishFrame(this);
+    }
+
+    // shows list of attempts
+    private void showAttempts(ArrayList<QuizAttempt> list) {
+        txaAttempts.setText("");
+        if (list.isEmpty()) {
+            txaAttempts.setText("No quiz attempts found.");
+            return;
+        }
+        for (QuizAttempt a : list) {
+            txaAttempts.append(a + "\n");
+        }
+        txaAttempts.setCaretPosition(0);
+    }
+
+    // shows the best attempt, found with compareTo() in QuizAttempt
+    private void showBestScore() {
+        QuizAttempt best = history.getBestScore();
+        if (best == null) {
+            lblBestScore.setText("Best score: nobody has taken the quiz yet");
+        } else {
+            lblBestScore.setText("Best score: " + best.getPlayerName() + " - "
+                    + best.getScore() + " / " + best.getTotalQuestions()
+                    + " (" + best.getPercentage() + "%)");
+        }
     }
 
     /**
@@ -135,6 +166,7 @@ public class ScoreHistoryFrame extends javax.swing.JFrame {
         btnSearch.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         btnSearch.setText("Search");
         btnSearch.setPreferredSize(new java.awt.Dimension(90, 30));
+        btnSearch.addActionListener(this::btnSearchActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 2;
         gridBagConstraints.gridy = 0;
@@ -145,6 +177,7 @@ public class ScoreHistoryFrame extends javax.swing.JFrame {
         btnShowAll.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         btnShowAll.setText("Show All");
         btnShowAll.setFocusPainted(false);
+        btnShowAll.addActionListener(this::btnShowAllActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 3;
         gridBagConstraints.insets = new java.awt.Insets(6, 10, 6, 0);
@@ -220,6 +253,20 @@ public class ScoreHistoryFrame extends javax.swing.JFrame {
         new QuizMenuFrame().setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btnBackActionPerformed
+
+    private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
+        String name = txtName.getText().trim();
+        if (name.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter a name to search for.");
+            return;
+        }
+        showAttempts(history.searchByName(name));
+    }//GEN-LAST:event_btnSearchActionPerformed
+
+    private void btnShowAllActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllActionPerformed
+        txtName.setText("");
+        showAttempts(history.getAllAttempts());
+    }//GEN-LAST:event_btnShowAllActionPerformed
 
     /**
      * @param args the command line arguments

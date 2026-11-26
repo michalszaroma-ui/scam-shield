@@ -10,10 +10,23 @@
 package ca.scamshield.quiz;
 
 import ca.scamshield.ScamShieldStyle;
+import java.util.ArrayList;
+import java.util.Collections;
+import javax.swing.JOptionPane;
+import javax.swing.JRadioButton;
 
 public class TakeQuizFrame extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TakeQuizFrame.class.getName());
+    private QuestionBank bank = new QuestionBank();       // all saved questions
+    private ScoreHistory history = new ScoreHistory();    // where finished quizzes are saved
+    private ArrayList<Question> quizQuestions = new ArrayList<>();   // the questions for this quiz
+    private JRadioButton[] optionButtons;                 // the four answer buttons
+    private int current;                                  // which question is showing (0 = first)
+    private int score;
+    private String playerName;
+    private String topic;
+    private static final int MAX_QUESTIONS = 5;
 
     public TakeQuizFrame() {
         ScamShieldStyle.applyPage(this);
@@ -36,7 +49,62 @@ public class TakeQuizFrame extends javax.swing.JFrame {
             r.setOpaque(false);
             r.setFont(ScamShieldStyle.LABEL_FONT);
         }
+        optionButtons = new JRadioButton[]{rdoOptionA, rdoOptionB, rdoOptionC, rdoOptionD};
+        lblScore.setText("Score: 0 / 0");
+        showWaiting("Enter your name, choose a topic and press Start.");
         ScamShieldStyle.finishFrame(this);
+    }
+
+    /**
+     * before a quiz starts (or after it ends): message only, no answers to click
+     * 
+     */
+    private void showWaiting(String message) {
+        ScamShieldStyle.styleBox(pnlQuestion, "Question");
+        lblQuestionText.setText("<html>" + message + "</html>");
+        for (JRadioButton b : optionButtons) {
+            b.setVisible(false);
+        }
+        btnSubmit.setEnabled(false);
+        btnNext.setEnabled(false);
+        btnNext.setText("Next");
+    }
+
+    /**
+     * shows current questions and its answers
+     */
+    private void showQuestion() {
+        Question q = quizQuestions.get(current);
+        ScamShieldStyle.styleBox(pnlQuestion, "Question " + (current + 1) + " of " + quizQuestions.size());
+        lblQuestionText.setText("<html>" + q.getQuestionText() + "</html>");
+
+        // polymorphism: each question type gives its own options 
+        String[] options = q.getOptions();
+        grpOptions.clearSelection();
+        for (int i = 0; i < optionButtons.length; i++) {
+            if (i < options.length) {
+                optionButtons[i].setText(options[i]);
+                optionButtons[i].setVisible(true);
+            } else {
+                optionButtons[i].setVisible(false);    // e.g. True/False only needs two buttons
+            }
+        }
+        btnSubmit.setEnabled(true);
+        btnNext.setEnabled(false);
+        btnNext.setText("Next");
+    }
+
+    /**
+     * saves attempt and shows the final score
+     */
+    private void finishQuiz() {
+        QuizAttempt attempt = new QuizAttempt(playerName, topic, score, quizQuestions.size());
+        history.addAttempt(attempt);    // added to the ArrayList and saved to scores.dat
+
+        JOptionPane.showMessageDialog(this, "Quiz finished, " + playerName + "!\n"
+                + "You scored " + score + " out of " + quizQuestions.size()
+                + " (" + attempt.getPercentage() + "%).");
+        showWaiting("Well done! Press Start to try again, or check Score History.");
     }
 
     /**
@@ -163,6 +231,7 @@ public class TakeQuizFrame extends javax.swing.JFrame {
         btnStart.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         btnStart.setText("Start");
         btnStart.setPreferredSize(new java.awt.Dimension(90, 30));
+        btnStart.addActionListener(this::btnStartActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 4;
         gridBagConstraints.gridy = 0;
@@ -195,6 +264,7 @@ public class TakeQuizFrame extends javax.swing.JFrame {
         gridBagConstraints.insets = new java.awt.Insets(10, 10, 10, 10);
         pnlQuestion.add(lblQuestionText, gridBagConstraints);
 
+        grpOptions.add(rdoOptionA);
         rdoOptionA.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         rdoOptionA.setText("Reply with your password");
         rdoOptionA.setFocusPainted(false);
@@ -206,6 +276,7 @@ public class TakeQuizFrame extends javax.swing.JFrame {
         gridBagConstraints.insets = new java.awt.Insets(4, 20, 4, 10);
         pnlQuestion.add(rdoOptionA, gridBagConstraints);
 
+        grpOptions.add(rdoOptionB);
         rdoOptionB.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         rdoOptionB.setText("Click the link to check your account");
         rdoOptionB.setFocusPainted(false);
@@ -217,6 +288,7 @@ public class TakeQuizFrame extends javax.swing.JFrame {
         gridBagConstraints.insets = new java.awt.Insets(4, 20, 4, 10);
         pnlQuestion.add(rdoOptionB, gridBagConstraints);
 
+        grpOptions.add(rdoOptionC);
         rdoOptionC.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         rdoOptionC.setText("Delete it and contact the bank directly");
         rdoOptionC.setFocusPainted(false);
@@ -228,6 +300,7 @@ public class TakeQuizFrame extends javax.swing.JFrame {
         gridBagConstraints.insets = new java.awt.Insets(4, 20, 4, 10);
         pnlQuestion.add(rdoOptionC, gridBagConstraints);
 
+        grpOptions.add(rdoOptionD);
         rdoOptionD.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         rdoOptionD.setText("Forward it to a friend");
         rdoOptionD.setFocusPainted(false);
@@ -242,6 +315,7 @@ public class TakeQuizFrame extends javax.swing.JFrame {
         btnSubmit.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         btnSubmit.setText("Submit Answer");
         btnSubmit.setPreferredSize(new java.awt.Dimension(140, 30));
+        btnSubmit.addActionListener(this::btnSubmitActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
@@ -252,6 +326,7 @@ public class TakeQuizFrame extends javax.swing.JFrame {
         btnNext.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         btnNext.setText("Next");
         btnNext.setPreferredSize(new java.awt.Dimension(90, 30));
+        btnNext.addActionListener(this::btnNextActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
@@ -303,6 +378,68 @@ public class TakeQuizFrame extends javax.swing.JFrame {
         new QuizMenuFrame().setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btnBackActionPerformed
+
+    private void btnStartActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnStartActionPerformed
+        playerName = txtName.getText().trim();
+        if (playerName.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter your name first.");
+            return;
+        }
+        topic = (String) cmbQuizTopic.getSelectedItem();
+
+        quizQuestions = bank.searchByTopic(topic);    // questions for the chosen topic
+        if (quizQuestions.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "There are no questions for this topic yet.");
+            return;
+        }
+        Collections.shuffle(quizQuestions);           // random order every time
+        while (quizQuestions.size() > MAX_QUESTIONS) {
+            quizQuestions.remove(quizQuestions.size() - 1);
+        }
+
+        current = 0;
+        score = 0;
+        lblScore.setText("Score: 0 / " + quizQuestions.size());
+        showQuestion();
+    }//GEN-LAST:event_btnStartActionPerformed
+
+    private void btnSubmitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSubmitActionPerformed
+        String chosen = null;
+        for (JRadioButton b : optionButtons) {
+            if (b.isVisible() && b.isSelected()) {
+                chosen = b.getText();
+            }
+        }
+        if (chosen == null) {
+            JOptionPane.showMessageDialog(this, "Please choose an answer.");
+            return;
+        }
+
+        Question q = quizQuestions.get(current);
+        if (q.checkAnswer(chosen)) {                  // polymorphism again, each type checks its own way
+            score++;
+            JOptionPane.showMessageDialog(this, "Correct!\n\n" + q.getExplanation());
+        } else {
+            JOptionPane.showMessageDialog(this, "Not quite. The correct answer is: "
+                    + q.getCorrectAnswer() + "\n\n" + q.getExplanation());
+        }
+        lblScore.setText("Score: " + score + " / " + quizQuestions.size());
+
+        btnSubmit.setEnabled(false);                  // can't answer the same question twice
+        btnNext.setEnabled(true);
+        if (current == quizQuestions.size() - 1) {
+            btnNext.setText("Finish");
+        }
+    }//GEN-LAST:event_btnSubmitActionPerformed
+
+    private void btnNextActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNextActionPerformed
+        current++;
+        if (current < quizQuestions.size()) {
+            showQuestion();
+        } else {
+            finishQuiz();
+        }
+    }//GEN-LAST:event_btnNextActionPerformed
 
     /**
      * @param args the command line arguments

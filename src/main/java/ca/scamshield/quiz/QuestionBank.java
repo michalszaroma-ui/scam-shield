@@ -121,5 +121,45 @@ public class QuestionBank {
                 "Fake Websites", "Prices that are too good to be true are a common trick.",
                 new String[]{"Secure padlock and real reviews", "Prices far below every other shop",
                     "A contact phone number", "Payment by card"}, 1));
+
+        // Phishing
+        questions.add(new MultipleChoiceQuestion(
+                "Which sender address is most likely a phishing email?",
+                "Phishing", "Scammers use look-alike addresses with extra words or dashes.",
+                new String[]{"support@yourbank.ie", "security@yourbank-verify.com",
+                    "noreply@yourbank.ie", "info@yourbank.ie"}, 1));
+        questions.add(new TrueFalseQuestion(
+                "Phishing emails often try to rush you with urgent warnings.",
+                "Phishing", "Urgency stops you thinking carefully, so scammers use it a lot.", true));
+
+        // Phone Scams
+        questions.add(new TrueFalseQuestion(
+                "It is safe to read out the code your bank just texted you if the caller says they are from the bank.",
+                "Phone Scams", "Never share one-time codes. Your bank will never ask for them.", false));
+        questions.add(new MultipleChoiceQuestion(
+                "A text says a parcel is on hold and asks for a small fee through a link. What should you do?",
+                "Phone Scams", "Fake delivery texts are common. Check with the courier directly instead.",
+                new String[]{"Pay the fee", "Click the link to check",
+                    "Ignore the link and contact the courier directly", "Reply with your address"}, 2));
+
+        // Passwords
+        questions.add(new MultipleChoiceQuestion(
+                "What is the safest way to manage lots of different passwords?",
+                "Passwords", "A password manager lets you use a strong, different password everywhere.",
+                new String[]{"Use the same password everywhere", "Write them on a sticky note",
+                    "Use a password manager", "Save them in an email to yourself"}, 2));
+        questions.add(new TrueFalseQuestion(
+                "Turning on two-factor authentication makes your account harder to break into.",
+                "Passwords", "Even if someone steals your password, they also need the second step.", true));
+
+        // Fake Websites
+        questions.add(new TrueFalseQuestion(
+                "A padlock icon in the address bar means a website is genuine.",
+                "Fake Websites", "The padlock only means the connection is encrypted. Scam sites can have one too.", false));
+        questions.add(new MultipleChoiceQuestion(
+                "You find an online shop you have never heard of. What should you check first?",
+                "Fake Websites", "Independent reviews show whether other people have been scammed.",
+                new String[]{"How many products it sells", "Reviews on other independent websites",
+                    "Whether it has nice photos", "If it only accepts bank transfer"}, 1));
     }
 }

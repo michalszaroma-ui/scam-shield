@@ -17,8 +17,8 @@ public class ManageQuestionsFrame extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ManageQuestionsFrame.class.getName());
 
-        private QuestionBank bank = new QuestionBank();   // loads saved questions from the file
-    
+    private QuestionBank bank = new QuestionBank();   // loads saved questions from the file
+
     public ManageQuestionsFrame() {
         ScamShieldStyle.applyPage(this);     // white dotted page, must come BEFORE initComponents()
         initComponents();
@@ -37,16 +37,15 @@ public class ManageQuestionsFrame extends javax.swing.JFrame {
         for (javax.swing.JTextField f : new javax.swing.JTextField[]{
             txtQuestion, txtOptionA, txtOptionB, txtOptionC, txtOptionD, txtExplanation, txtQuestionNo}) {
             f.setBorder(ScamShieldStyle.fieldBorder());
-        
-        
+
         }
-        
-                showQuestions(bank.getAllQuestions());   // fill the list when the screen opens
-        
+
+        showQuestions(bank.getAllQuestions());   // fill the list when the screen opens
+
         ScamShieldStyle.finishFrame(this);
     }
 
-        // shows list of questions
+    // shows list of questions
     private void showQuestions(ArrayList<Question> list) {
         txaQuestions.setText("");
         if (list.isEmpty()) {
@@ -72,7 +71,7 @@ public class ManageQuestionsFrame extends javax.swing.JFrame {
         cmbCorrect.setSelectedIndex(0);
         txtQuestion.requestFocus();
     }
-    
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -219,6 +218,7 @@ public class ManageQuestionsFrame extends javax.swing.JFrame {
         cmbType.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
         cmbType.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Multiple Choice", "True/False" }));
         cmbType.setPreferredSize(new java.awt.Dimension(160, 28));
+        cmbType.addActionListener(this::cmbTypeActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 1;
         gridBagConstraints.gridy = 2;
@@ -519,7 +519,7 @@ public class ManageQuestionsFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_cmbTopicActionPerformed
 
     private void btnAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAddActionPerformed
-                String text = txtQuestion.getText().trim();
+        String text = txtQuestion.getText().trim();
         String topic = (String) cmbTopic.getSelectedItem();
         String type = (String) cmbType.getSelectedItem();
         String correct = (String) cmbCorrect.getSelectedItem();
@@ -533,7 +533,7 @@ public class ManageQuestionsFrame extends javax.swing.JFrame {
         Question q;
         if (type.equals("Multiple Choice")) {
             String[] options = {txtOptionA.getText().trim(), txtOptionB.getText().trim(),
-                                txtOptionC.getText().trim(), txtOptionD.getText().trim()};
+                txtOptionC.getText().trim(), txtOptionD.getText().trim()};
             for (String option : options) {
                 if (option.isEmpty()) {
                     JOptionPane.showMessageDialog(this, "Please fill in all four options.");
@@ -561,16 +561,16 @@ public class ManageQuestionsFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_btnAddActionPerformed
 
     private void btnClearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearActionPerformed
-               clearForm();
+        clearForm();
     }//GEN-LAST:event_btnClearActionPerformed
 
     private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
-                String topic = (String) cmbSearchTopic.getSelectedItem();
+        String topic = (String) cmbSearchTopic.getSelectedItem();
         showQuestions(bank.searchByTopic(topic));
     }//GEN-LAST:event_btnSearchActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
-                int number;
+        int number;
         try {
             number = Integer.parseInt(txtQuestionNo.getText().trim());
         } catch (NumberFormatException e) {
@@ -592,6 +592,25 @@ public class ManageQuestionsFrame extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "There is no question number " + number + ".");
         }
     }//GEN-LAST:event_btnDeleteActionPerformed
+
+    private void cmbTypeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbTypeActionPerformed
+        boolean multipleChoice = cmbType.getSelectedItem().equals("Multiple Choice");
+
+        // option boxes are only needed for multiple choice
+        for (javax.swing.JTextField f : new javax.swing.JTextField[]{txtOptionA, txtOptionB, txtOptionC, txtOptionD}) {
+            f.setEnabled(multipleChoice);
+            if (!multipleChoice) {
+                f.setText("");
+            }
+        }
+
+        // only offer correct answers that make sense for this type
+        cmbCorrect.removeAllItems();
+        String[] choices = multipleChoice ? new String[]{"A", "B", "C", "D"} : new String[]{"True", "False"};
+        for (String c : choices) {
+            cmbCorrect.addItem(c);
+        }
+    }//GEN-LAST:event_cmbTypeActionPerformed
 
     /**
      * @param args the command line arguments

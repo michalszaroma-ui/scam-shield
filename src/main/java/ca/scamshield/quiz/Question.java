@@ -1,27 +1,34 @@
 /*
  *  Question.java
- * 
- *  Rev 1
  *
- *  15/11/2026
+ *  Rev 2
  *
- *  @author Michal Szaroma
+ *  27/11/2026
+ *
+ *  @author Michal Szaroma, 24334511
  */
 package ca.scamshield.quiz;
 
 import java.io.Serializable;
 
 /*
-*  Abstract parent class for every quiz question.
-*
-*  Each question decides on its own how to check answer
+ *  abstract parent class for every quiz question
+ *  holds what every question has - text, topic and explanation
+ *
+ *  abstract = you can't make a plain Question, only a child of it
+ *  (MultipleChoiceQuestion or TrueFalseQuestion)
+ *  each child decides on its own how to check the answer
+ *
+ *  Serializable = questions can be saved to a file
  */
 public abstract class Question implements Serializable {
 
+    // protected so the child classes can use them too
     protected String questionText;
     protected String topic;
     protected String explanation;
 
+    // children call this with super(...)
     public Question(String questionText, String topic, String explanation) {
 
         this.questionText = questionText;
@@ -41,15 +48,16 @@ public abstract class Question implements Serializable {
         return explanation;
     }
 
-    // Abstract methods - all child classes must have own versions
-    public abstract boolean checkAnswer(String answer); //check if answer is correct
+    // abstract methods - no body here, every child class must write its own version
+    public abstract boolean checkAnswer(String answer); // checks if the answer is correct
 
-    public abstract String getType(); // multiple choice / True || False
+    public abstract String getType(); // "Multiple Choice" or "True/False"
 
-    public abstract String[] getOptions(); // answer shown to the user
+    public abstract String[] getOptions(); // answers shown to the user (4 or 2)
 
     public abstract String getCorrectAnswer();            // shown when the user gets it wrong
 
+    // getType() here runs the child's version - that's polymorphism
     @Override
     public String toString() {
         return "[" + topic + "] " + questionText + " (" + getType() + ")";

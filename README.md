@@ -10,10 +10,10 @@ after being scammed.
 
 ## Sections
 
-| Section | Package | Developer |
-|---|---|---|
-| Scam Reports | `ca.scamshield.reports` | Inès Khabkhabi |
-| Awareness Quiz | `ca.scamshield.quiz` | Michal Szaroma |
+| Section        | Package                 | Developer       |
+| -------------- | ----------------------- | --------------- |
+| Scam Reports   | `ca.scamshield.reports` | Inès Khabkhabi  |
+| Awareness Quiz | `ca.scamshield.quiz`    | Michal Szaroma  |
 | Victim Support | `ca.scamshield.support` | Catherine Njaro |
 
 ## Features (planned)
@@ -45,5 +45,5 @@ All data will be saved to and loaded from files.
 
 - [x] Checkpoint 1 – Project proposal and class diagram
 - [x] Checkpoint 2 – User interface and navigation
-- [ ] Checkpoint 3 – Individual sections (29 November)
+- [x] Checkpoint 3 – Individual sections (29 November)
 - [ ] Final submission – Full prototype with file storage (4 December)

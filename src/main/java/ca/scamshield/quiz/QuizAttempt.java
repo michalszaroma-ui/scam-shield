@@ -1,11 +1,11 @@
 /*
  *  QuizAttempt.java
  *
- *  Rev 1
+ *  Rev 2
  *
- *  26/11/2026
+ *  27/11/2026
  *
- *  @author Michal Szaroma
+ *  @author Michal Szaroma, 24334511
  */
 package ca.scamshield.quiz;
 
@@ -14,8 +14,9 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 
 /*
- *  quiz - who took it, topic, score and date
- *  Comparable let Java decide which attempt is better scored
+ *  one finished quiz - who took it, topic, score and date
+ *  Serializable = can be saved to scores.dat
+ *  Comparable lets Java decide which attempt is better scored
  */
 public class QuizAttempt implements Serializable, Comparable<QuizAttempt> {
 
@@ -49,7 +50,7 @@ public class QuizAttempt implements Serializable, Comparable<QuizAttempt> {
         return totalQuestions;
     }
 
-    // score as percentage
+    // score as percentage, the if stops dividing by 0
     public int getPercentage() {
         if (totalQuestions == 0) {
             return 0;
@@ -57,12 +58,14 @@ public class QuizAttempt implements Serializable, Comparable<QuizAttempt> {
         return score * 100 / totalQuestions;
     }
 
-    // compares two scores as percentage, picks better one 
+    // compares two scores as percentage, picks better one
+    // gives back a minus number, 0 or a plus number - Collections.max() in ScoreHistory uses this
     @Override
     public int compareTo(QuizAttempt other) {
         return Integer.compare(this.getPercentage(), other.getPercentage());
     }
 
+    // one line for the history list, date shown the Irish way
     @Override
     public String toString() {
         String day = date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));

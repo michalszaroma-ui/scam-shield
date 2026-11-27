@@ -1,20 +1,21 @@
 /*
  *  TrueFalseQuestion.java
  *
- *  Rev 1
+ *  Rev 2
  *
- *  25/11/2026
+ *  27/11/2026
  *
- *  @author Michal Szaroma
+ *  @author Michal Szaroma, 24334511
  */
 package ca.scamshield.quiz;
 
-/**
- * User marks True or False
+/*
+ *  question where the user marks True or False
+ *  extends Question, same as MultipleChoiceQuestion
  */
 public class TrueFalseQuestion extends Question {
 
-    private boolean correctAnswer;
+    private boolean correctAnswer;      // true or false
 
     public TrueFalseQuestion(String questionText, String topic, String explanation,
             boolean correctAnswer) {
@@ -22,6 +23,7 @@ public class TrueFalseQuestion extends Question {
         this.correctAnswer = correctAnswer;
     }
 
+    // turns the boolean into "true"/"false" text and compares, capitals don't matter
     @Override
     public boolean checkAnswer(String answer) {
         return answer.equalsIgnoreCase(String.valueOf(correctAnswer));
@@ -32,11 +34,13 @@ public class TrueFalseQuestion extends Question {
         return "True/False";
     }
 
+    // always the same two options
     @Override
     public String[] getOptions() {
         return new String[]{"True", "False"};
     }
 
+    // short if/else - if correctAnswer is true give "True", otherwise "False"
     @Override
     public String getCorrectAnswer() {
         return correctAnswer ? "True" : "False";

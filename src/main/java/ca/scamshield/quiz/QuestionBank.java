@@ -1,11 +1,11 @@
 /*
  *  QuestionBank.java
  *
- *  Rev 1
+ *  Rev 2
  *
- *  25/11/2026
+ *  27/11/2026
  *
- *  @author Michal Szaroma
+ *  @author Michal Szaroma, 24334511
  */
 package ca.scamshield.quiz;
 
@@ -17,17 +17,18 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 
-/**
+/*
+ *  holds all quiz questions in ArrayList and saves them to questions.dat
+ *  questions added by admin are saved and still there after reopening the app
  *
- * Holds all quiz questions in ArrayList and saves them to the file Questions
- * added by admin are saved and available after reopening the app
- *
+ *  GUI -> QuestionBank -> file, the screens never touch the file themselves
  */
 public class QuestionBank {
 
     private ArrayList<Question> questions;
     private File file;
 
+    // runs every time a screen makes a new QuestionBank
     public QuestionBank() {
         questions = new ArrayList<>();
         file = new File("questions.dat");
@@ -40,7 +41,8 @@ public class QuestionBank {
         }
     }
 
-    // add / display / search / delete 
+    // add / display / search / delete
+    // every change is saved straight away so nothing gets lost
     public void addQuestion(Question q) {
         questions.add(q);
         saveToFile();
@@ -51,7 +53,7 @@ public class QuestionBank {
         if (number < 1 || number > questions.size()) {
             return false;
         }
-        questions.remove(number - 1);
+        questions.remove(number - 1);      // the list counts from 0, the user counts from 1
         saveToFile();
         return true;
     }
@@ -76,8 +78,8 @@ public class QuestionBank {
         return questions.indexOf(q) + 1;
     }
 
-    //  file reading and writing 
-    // writes ArrayList to the file 
+    // file reading and writing
+    // writes the whole ArrayList to the file in one go
     public void saveToFile() {
         try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(file))) {
             out.writeObject(questions);
@@ -93,13 +95,15 @@ public class QuestionBank {
             return;
         }
         try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
+            // readObject() gives back a plain Object, so it's cast to ArrayList<Question>
             questions = (ArrayList<Question>) in.readObject();
         } catch (IOException | ClassNotFoundException e) {
             System.out.println("Could not load questions: " + e.getMessage());
         }
     }
 
-    // questions
+    // starter questions, only used the first time when there's no file yet
+    // the number at the end of each multiple choice is the right answer (0 = A, 1 = B...)
     private void addSampleQuestions() {
         questions.add(new MultipleChoiceQuestion(
                 "An email asks you to confirm your bank password. What should you do?",

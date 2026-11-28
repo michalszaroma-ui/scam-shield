@@ -1,17 +1,19 @@
 package ca.scamshield.support;
 
 /**
- *
+ *Represents a scam case where someone pretend to represent an organisation 
+ * Records the organisation they claimed to represent and how they made contact
  * @author catherine
  */
 
 public class ImpersonationCase extends SupportCase{
+    private static final long serialVersionUID=1L;
     private String organisationClaimed;
     private String contactMethod;
     
     public ImpersonationCase(String caseId, String description,String organisationClaimed,String contactMethod){
         super(caseId,description);
-     
+        //Remove leading and trailing spaces from the organisation name
         this.organisationClaimed=organisationClaimed.trim();
         this.contactMethod=contactMethod;
     }
@@ -26,11 +28,7 @@ public class ImpersonationCase extends SupportCase{
              
     }
     
-     @Override
-    public String toFileString() {
-        return "Impersonation | " + caseId + " | " + description + " | "
-                + resolved + " | " + organisationClaimed + " | " + contactMethod;
-    }       
+     //Add the impersonation details and recovery advice to the shared case details 
     @Override
     public String toString() {
         return super.toString()

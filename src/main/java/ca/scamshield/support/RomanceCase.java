@@ -1,11 +1,12 @@
 package ca.scamshield.support;
 
 /**
- *
+ *Represents a suspected romance scam and records how much money was lost and how the payment was made
  * @author catherine
  */
 
 public class RomanceCase extends SupportCase{
+    private static final long serialVersionUID=1L;
     private String paymentMethod;
     private double amountLost;
     
@@ -25,12 +26,8 @@ public class RomanceCase extends SupportCase{
                 + "contact your payment provider about payments. ";
              
     }
-    
-     @Override
-    public String toFileString() {
-        return "Investment | " + caseId + " | " + description + " | "
-                + resolved + " | " + paymentMethod + " | " + amountLost;
-    }       
+    //Add the payment details and recovery advice to the shared case details
+         
     @Override
     public String toString() {
         return super.toString()

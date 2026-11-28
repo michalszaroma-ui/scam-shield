@@ -6,6 +6,7 @@ package ca.scamshield.support;
  */
 
 public class OnlineShoppingCase extends SupportCase{
+    private static final long serialVersionUID=1L;
     private String websiteUrl;
     private double amountPaid;
     
@@ -24,12 +25,8 @@ public class OnlineShoppingCase extends SupportCase{
                 + "the seller through the shopping platform. ";
              
     }
-    
-     @Override
-    public String toFileString() {
-        return "Phishing | " + caseId + " | " + description + " | "
-                + resolved + " | " + websiteUrl + " | " + amountPaid;
-    }       
+    //Add website ,amount paid and recovery advice to the shared case details
+      
     @Override
     public String toString() {
         return super.toString()

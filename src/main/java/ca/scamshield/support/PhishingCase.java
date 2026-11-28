@@ -5,11 +5,12 @@
 package ca.scamshield.support;
 
 /**
- *
+ *Represents a suspected phishing case and records the sender's address and the suspicious link from link  from the message
  * @author catherine
  */
 
 public class PhishingCase extends SupportCase{
+    private static final long serialVersionUID=1L;
     private String senderAddress;
     private String suspiciousLink;
     
@@ -35,12 +36,7 @@ public class PhishingCase extends SupportCase{
                 + "you entered through the link. ";
              
     }
-    
-     @Override
-    public String toFileString() {
-        return "Phishing | " + caseId + " | " + description + " | "
-                + resolved + " | " + senderAddress + " | " + suspiciousLink;
-    }       
+     //Adding the sender address, suspicious link, and  advice to the shared case details   
     @Override
     public String toString() {
         return super.toString()

@@ -1,11 +1,13 @@
 package ca.scamshield.support;
 
 /**
- *
+ *Represents a suspected job scam and records the company name
+ * and any money paid by user 
  * @author catherine
  */
 
 public class JobScamCase extends SupportCase{
+    private static final long serialVersionUID=1L;
     private String companyName;
     private double amountPaid;
     
@@ -25,12 +27,8 @@ public class JobScamCase extends SupportCase{
                 + "and contact your payment provider if you paid money. ";
              
     }
-    
-     @Override
-    public String toFileString() {
-        return "Job Scam | " + caseId + " | " + description + " | "
-                + resolved + " | " + companyName + " | " + amountPaid;
-    }       
+    //Job scam details and recovery advice to the shared case details
+      
     @Override
     public String toString() {
         return super.toString()

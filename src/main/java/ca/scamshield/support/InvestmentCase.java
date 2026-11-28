@@ -1,15 +1,19 @@
 package ca.scamshield.support;
 
 /**
- *
+ *Represents an investment scam case and records the platform used and the amount of money lost
+ * 
  * @author catherine
  */
 
 public class InvestmentCase extends SupportCase{
+    
+    private static final long serialVersionUID=1L;
+    
     private String investmentPlatform;
     private double amountLost;
     
-    public InvestmentCase(String caseId, String description,String websiteUrl,double amountPaid){
+    public InvestmentCase(String caseId, String description,String investmentPlatform,double amountPaid){
         super(caseId,description);
      
         this.investmentPlatform=investmentPlatform.trim();
@@ -26,11 +30,7 @@ public class InvestmentCase extends SupportCase{
              
     }
     
-     @Override
-    public String toFileString() {
-        return "Investment | " + caseId + " | " + description + " | "
-                + resolved + " | " + investmentPlatform + " | " + amountLost;
-    }       
+    //Add the investment details and recovery advice to the shared case details 
     @Override
     public String toString() {
         return super.toString()

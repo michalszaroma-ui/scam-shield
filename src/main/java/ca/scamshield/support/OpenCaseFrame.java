@@ -15,51 +15,51 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.io.IOException;
 
-    
 public class OpenCaseFrame extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(OpenCaseFrame.class.getName());
     private javax.swing.JFrame parentWindow;
     private CaseList caseList;
-    private String generatedCaseId="";
+    private String generatedCaseId = "";
 
     public OpenCaseFrame() {
-            this(null);
+        this(null);
     }
-    public OpenCaseFrame(SupportMenuFrame parentWindow){
-        this.parentWindow=parentWindow;
+
+    public OpenCaseFrame(SupportMenuFrame parentWindow) {
+        this.parentWindow = parentWindow;
         //Use case list from the support menu or get one to a new menu
-        if(parentWindow == null){
-            caseList=new SupportMenuFrame().getCaseList();
-        }else{
-            caseList=parentWindow.getCaseList();
+        if (parentWindow == null) {
+            caseList = new SupportMenuFrame().getCaseList();
+        } else {
+            caseList = parentWindow.getCaseList();
         }
-  
-      
+
         initComponents();
-     
-      
+
         // Let the dotted background show through both panels
         pnlLeft.setOpaque(false);
         pnlForm.setOpaque(false);
 
         // labels in the shared font and colour
-       for (javax.swing.JLabel label : new javax.swing.JLabel[]{
-                lblCaseId, lblDescription,lblPlatform}){
+        for (javax.swing.JLabel label : new javax.swing.JLabel[]{
+            lblCaseId, lblDescription, lblPlatform}) {
             label.setFont(ScamShieldStyle.LABEL_FONT);
             label.setForeground(ScamShieldStyle.TEXT);
-       }
-            txtDescription.setRows(5);
-            txtDescription.setLineWrap(true);
-            txtDescription.setWrapStyleWord(true);
-            txtDescription.setText("");
-            txtGenerateCaseId.setBorder(ScamShieldStyle.fieldBorder());
-            updateCaseDetails();
-        
-    
-       }
+        }
+        txtDescription.setRows(5);
+        txtDescription.setLineWrap(true);
+        txtDescription.setWrapStyleWord(true);
+        txtDescription.setText("");
+        txtGenerateCaseId.setBorder(ScamShieldStyle.fieldBorder());
+        updateCaseDetails();
 
-    
+        // window a bit wider than 900 so the right side of the form isn't cut off (Michal)
+        setSize(950, 720);
+        setLocationRelativeTo(null);
+
+    }
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -309,130 +309,129 @@ public class OpenCaseFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 //Reset the form so the user can neter a new case
     private void btnClearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearActionPerformed
-        
+
         txtDescription.setText("");
-        txtPlatformName.setText("");  
-        
+        txtPlatformName.setText("");
+
         jCaseType.setSelectedIndex(0);
-        generatedCaseId="";
+        generatedCaseId = "";
         txtGenerateCaseId.setText("Generated when saved");
         jCaseType.requestFocusInWindow();
     }//GEN-LAST:event_btnClearActionPerformed
     //Clear the old caseId and update details label when the case type changes
     private void jCaseTypeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jCaseTypeActionPerformed
-      
-         generatedCaseId="";
-         txtGenerateCaseId.setText("");
-         updateCaseDetails();
+
+        generatedCaseId = "";
+        txtGenerateCaseId.setText("");
+        updateCaseDetails();
     }//GEN-LAST:event_jCaseTypeActionPerformed
     //Check the required fields before opening a new case
     private void btnOpenCaseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnOpenCaseActionPerformed
-        String selected=(String) jCaseType.getSelectedItem();
-        if(jCaseType.getSelectedIndex() <= 0 ||selected == null || selected.isBlank()){
-            JOptionPane.showMessageDialog(this,"Select a case type");
+        String selected = (String) jCaseType.getSelectedItem();
+        if (jCaseType.getSelectedIndex() <= 0 || selected == null || selected.isBlank()) {
+            JOptionPane.showMessageDialog(this, "Select a case type");
             jCaseType.requestFocusInWindow();
             return;
         }
         //Remove "Case" or "case" from the end of the label so it matches the switch cases
-        String caseType=selected.trim();
-        if(caseType.endsWith( " Case") || caseType.endsWith(" case")){
-            caseType=caseType.substring(0 ,caseType.length() -5);
+        String caseType = selected.trim();
+        if (caseType.endsWith(" Case") || caseType.endsWith(" case")) {
+            caseType = caseType.substring(0, caseType.length() - 5);
         }
-        String description=txtDescription.getText().trim();
-        String detail=txtPlatformName.getText().trim();
-        
+        String description = txtDescription.getText().trim();
+        String detail = txtPlatformName.getText().trim();
+
         //If a required field is empty, show a message and return focus to that field
-        if(description.isEmpty()){
-             JOptionPane.showMessageDialog(this,"Enter a case description.");
-             txtDescription.requestFocusInWindow();
-             return;
-        }
-        if(detail.isEmpty()){
-             JOptionPane.showMessageDialog(this,"Enter case details.");
-             txtPlatformName.requestFocusInWindow();
-             return;
-        }
-        String notProvided="Not provided";
-        try{
-        String caseId=generateCaseId(caseType);
-        SupportCase newCase;
-        //Create the correct case object for the selected case type
-        switch(caseType){
-            case"Financial Loss":
-                newCase=new FinancialLossCase(caseId,description,
-                    readAmount(detail),notProvided);
-                    break;
-            case"Identity Theft":
-                    newCase=new IdentityTheftCase(caseId,description,detail);
-                    break;
-            
-            case"Account Hack":
-                    newCase=new AccountHackCase(caseId,description,detail);
-                    break;
-            
-            case"Phishing":
-                    newCase=new PhishingCase(caseId,description,detail,notProvided);
-                    break;
-            case"Online Shopping":
-                    newCase=new OnlineShoppingCase(caseId,description,notProvided,readAmount(detail));
-                    break;
-             case"Investment":
-                    newCase=new InvestmentCase(caseId,description,notProvided,readAmount(detail));
-                    break;
-            case"Romance":
-                    newCase=new RomanceCase(caseId,description,readAmount(detail),notProvided);
-                    break;
-            case"Job Scam":
-                    newCase=new JobScamCase(caseId,description,notProvided,readAmount(detail));
-                    break;
-            case"Impersonation":
-                    newCase=new ImpersonationCase(caseId,description,detail,notProvided);
-                    break;
-            default:
-                JOptionPane.showMessageDialog(this, "Select a valid case type.");
-                return;
-               
-                  
-        }
-        //Add the new case to the list and save it to a file
-        caseList.addCase(newCase);
-        try{
-         caseList.saveToFile();
-        }catch(IOException e){
-            JOptionPane.showMessageDialog(this,"Could not save case.");
+        if (description.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Enter a case description.");
+            txtDescription.requestFocusInWindow();
             return;
         }
-        
+        if (detail.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Enter case details.");
+            txtPlatformName.requestFocusInWindow();
+            return;
+        }
+        String notProvided = "Not provided";
+        try {
+            String caseId = generateCaseId(caseType);
+            SupportCase newCase;
+            //Create the correct case object for the selected case type
+            switch (caseType) {
+                case "Financial Loss":
+                    newCase = new FinancialLossCase(caseId, description,
+                            readAmount(detail), notProvided);
+                    break;
+                case "Identity Theft":
+                    newCase = new IdentityTheftCase(caseId, description, detail);
+                    break;
+
+                case "Account Hack":
+                    newCase = new AccountHackCase(caseId, description, detail);
+                    break;
+
+                case "Phishing":
+                    newCase = new PhishingCase(caseId, description, detail, notProvided);
+                    break;
+                case "Online Shopping":
+                    newCase = new OnlineShoppingCase(caseId, description, notProvided, readAmount(detail));
+                    break;
+                case "Investment":
+                    newCase = new InvestmentCase(caseId, description, notProvided, readAmount(detail));
+                    break;
+                case "Romance":
+                    newCase = new RomanceCase(caseId, description, readAmount(detail), notProvided);
+                    break;
+                case "Job Scam":
+                    newCase = new JobScamCase(caseId, description, notProvided, readAmount(detail));
+                    break;
+                case "Impersonation":
+                    newCase = new ImpersonationCase(caseId, description, detail, notProvided);
+                    break;
+                default:
+                    JOptionPane.showMessageDialog(this, "Select a valid case type.");
+                    return;
+
+            }
+            //Add the new case to the list and save it to a file
+            caseList.addCase(newCase);
+            try {
+                caseList.saveToFile();
+            } catch (IOException e) {
+                JOptionPane.showMessageDialog(this, "Could not save case.");
+                return;
+            }
+
             JOptionPane.showMessageDialog(this, "Case opened.Case ID: " + caseId);
             btnClearActionPerformed(evt);
-        
-        }catch(NumberFormatException ex){
+
+        } catch (NumberFormatException ex) {
             JOptionPane.showMessageDialog(this, "Enter a non negative amount such as 25.00.");
             txtPlatformName.requestFocusInWindow();
-    
-            
-        }catch(IllegalArgumentException | java.io.UncheckedIOException ex){
+
+        } catch (IllegalArgumentException | java.io.UncheckedIOException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage());
         }
-}
+    }
+
     //read the amount and check that it is valid
-    private double readAmount(String text){
-        double amount=Double.parseDouble(text);
-        if(!Double.isFinite(amount)||amount < 0){
+    private double readAmount(String text) {
+        double amount = Double.parseDouble(text);
+        if (!Double.isFinite(amount) || amount < 0) {
             throw new NumberFormatException("Invalid amount.");
         }
         return amount;
-    
-      
+
+
     }//GEN-LAST:event_btnOpenCaseActionPerformed
     //Show existing support menu or open a new one
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
-        if(parentWindow != null){
-           parentWindow.setVisible(true);
-        }else{
-        SupportMenuFrame menu = new SupportMenuFrame();
-        menu.setLocationRelativeTo(this);
-        menu.setVisible(true);
+        if (parentWindow != null) {
+            parentWindow.setVisible(true);
+        } else {
+            SupportMenuFrame menu = new SupportMenuFrame();
+            menu.setLocationRelativeTo(this);
+            menu.setVisible(true);
         }
         this.dispose();
 
@@ -443,99 +442,100 @@ public class OpenCaseFrame extends javax.swing.JFrame {
     }//GEN-LAST:event_txtGenerateCaseIdActionPerformed
 // Generate and display case ID 
     private void btnGenerateIdActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGenerateIdActionPerformed
-        String selected=(String) jCaseType.getSelectedItem();
-        
-        if(jCaseType.getSelectedIndex() <= 0 || selected == null || selected.isBlank()){
+        String selected = (String) jCaseType.getSelectedItem();
+
+        if (jCaseType.getSelectedIndex() <= 0 || selected == null || selected.isBlank()) {
             JOptionPane.showMessageDialog(this, "Please select a case type.");
             return;
         }
-        String caseType=selected.trim();
-        if(caseType.endsWith(" Case")||caseType.endsWith( "case")){
-            caseType=caseType.substring(0, caseType.length() -5);
+        String caseType = selected.trim();
+        if (caseType.endsWith(" Case") || caseType.endsWith("case")) {
+            caseType = caseType.substring(0, caseType.length() - 5);
         }
-        
-        if(txtDescription.getText().isBlank()){
+
+        if (txtDescription.getText().isBlank()) {
             JOptionPane.showMessageDialog(this, "Enter a description first");
             txtDescription.requestFocusInWindow();
             return;
         }
-        if(txtPlatformName.getText().isBlank()){
+        if (txtPlatformName.getText().isBlank()) {
             JOptionPane.showMessageDialog(this, "Enter case detail.");
             txtPlatformName.requestFocusInWindow();
             return;
         }
         System.out.println("Selected case type: [" + caseType + "]");
-        generatedCaseId=generateCaseId(caseType);
+        generatedCaseId = generateCaseId(caseType);
         txtGenerateCaseId.setText(generatedCaseId);
     }//GEN-LAST:event_btnGenerateIdActionPerformed
 
     private void txtPlatformNameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPlatformNameActionPerformed
-      
+
     }//GEN-LAST:event_txtPlatformNameActionPerformed
 //open the view cases screen using the same case list as the support menu
     private void btnViewCasesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnViewCasesActionPerformed
         SupportMenuFrame menu;
-        if(parentWindow == null){
-            menu= new SupportMenuFrame(caseList);
-        }else{
-            menu=(SupportMenuFrame) parentWindow;
+        if (parentWindow == null) {
+            menu = new SupportMenuFrame(caseList);
+        } else {
+            menu = (SupportMenuFrame) parentWindow;
         }
-        ViewCaseFrame view=new ViewCaseFrame(menu);
+        ViewCaseFrame view = new ViewCaseFrame(menu);
         view.setLocationRelativeTo(this);
         view.setVisible(true);
     }//GEN-LAST:event_btnViewCasesActionPerformed
     //Build the ID from the case type prefix
-        private String generateCaseId(String caseType){
+    private String generateCaseId(String caseType) {
         String prefix;
-        switch(caseType){
-            case"Account Hack":
-                prefix="AH";
+        switch (caseType) {
+            case "Account Hack":
+                prefix = "AH";
                 break;
-            case"Phishing":
-                prefix="PH";
+            case "Phishing":
+                prefix = "PH";
                 break;
-            case"Online Shopping":
-                prefix="OS";
+            case "Online Shopping":
+                prefix = "OS";
                 break;
-            case"Romance":
-                prefix="RS";
+            case "Romance":
+                prefix = "RS";
                 break;
-            case"Impersonation":
-                prefix="IM";
+            case "Impersonation":
+                prefix = "IM";
                 break;
-            case"Financial Account Hack":
-                prefix="AH";
+            case "Financial Account Hack":
+                prefix = "AH";
                 break;
-            case"Investment":
-                prefix="IN";
+            case "Investment":
+                prefix = "IN";
                 break;
-            case"Financial ":
-                prefix="AH";
+            case "Financial ":
+                prefix = "AH";
                 break;
-            case"Financial Loss":
-                prefix="FL";
+            case "Financial Loss":
+                prefix = "FL";
                 break;
-            case"Identity Theft":
-                prefix="IT";
+            case "Identity Theft":
+                prefix = "IT";
                 break;
-            case"Job Scam":
-                prefix="JS";
+            case "Job Scam":
+                prefix = "JS";
                 break;
             default:
                 throw new IllegalArgumentException("Select a case type.");
-            
+
         }
         //Get current month and year in MMyy format and start case sequence at 1
-        String monthYear=LocalDate.now().format(DateTimeFormatter.ofPattern("MMyy"));
-        int number=1;
+        String monthYear = LocalDate.now().format(DateTimeFormatter.ofPattern("MMyy"));
+        int number = 1;
         String caseId;
         //Start at 001 and keep trying until the ID is unused
-        do{
-            caseId=prefix + monthYear + "-" + String.format(Locale.ROOT,"%03d",number);
+        do {
+            caseId = prefix + monthYear + "-" + String.format(Locale.ROOT, "%03d", number);
             number++;
-        }  while(caseList.findById(caseId) !=null);
+        } while (caseList.findById(caseId) != null);
         return caseId;
     }
+
     /**
      * @param args the command line arguments
      */
@@ -555,7 +555,7 @@ public class OpenCaseFrame extends javax.swing.JFrame {
         } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
             logger.log(java.util.logging.Level.SEVERE, null, ex);
         }
-        
+
 
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> new OpenCaseFrame().setVisible(true));
@@ -584,59 +584,47 @@ public class OpenCaseFrame extends javax.swing.JFrame {
     private javax.swing.JTextField txtPlatformName;
     // End of variables declaration//GEN-END:variables
 
-       
-     //Change the details label to show what to enter for the selected case type
-       
-        private void updateCaseDetails(){
-           
-            String caseType=(String)jCaseType.getSelectedItem();
-            lblPlatform.setText("Case Details");       
-            
-            //keep default label if no case type is selected
-            if(caseType == null){
-            return;
-            }
-            //Set details label based on the selected case type       
-            switch(caseType){
-                case"Online Shopping Case":
-                    lblPlatform.setText("Amount paid (€)");
-                    break;
-        
-                case"Financial Loss case":
-                case"Investment Case":
-                case"Romance Case":
-                    lblPlatform.setText("Amount lost (€)");
-                    break;
-                case"Job Scam Case":
-                    lblPlatform.setText("Fee paid (€)");
-                    break;
+    //Change the details label to show what to enter for the selected case type
+    private void updateCaseDetails() {
 
-                case"Account Hack Case":
-                    lblPlatform.setText("Platform name");
-                    break;
-                case"Identity Theft Case":
-                    lblPlatform.setText("Information stolen");
-                    break;
-                case"Phishing Case":
-                    lblPlatform.setText("Sender email or phone");
-                    break;
-                case"Impersonation Case":
-                    lblPlatform.setText("Organisation name");
-                    break;
-                    
-                default:
-                    lblPlatform.setText("Case Details");
-            }
-        
-      }
+        String caseType = (String) jCaseType.getSelectedItem();
+        lblPlatform.setText("Case Details");
+
+        //keep default label if no case type is selected
+        if (caseType == null) {
+            return;
+        }
+        //Set details label based on the selected case type       
+        switch (caseType) {
+            case "Online Shopping Case":
+                lblPlatform.setText("Amount paid (€)");
+                break;
+
+            case "Financial Loss case":
+            case "Investment Case":
+            case "Romance Case":
+                lblPlatform.setText("Amount lost (€)");
+                break;
+            case "Job Scam Case":
+                lblPlatform.setText("Fee paid (€)");
+                break;
+
+            case "Account Hack Case":
+                lblPlatform.setText("Platform name");
+                break;
+            case "Identity Theft Case":
+                lblPlatform.setText("Information stolen");
+                break;
+            case "Phishing Case":
+                lblPlatform.setText("Sender email or phone");
+                break;
+            case "Impersonation Case":
+                lblPlatform.setText("Organisation name");
+                break;
+
+            default:
+                lblPlatform.setText("Case Details");
+        }
+
+    }
 }
-  
-       
-           
-          
-           
-           
-      
-        
-         
-    

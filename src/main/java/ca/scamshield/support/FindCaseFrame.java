@@ -18,9 +18,8 @@ public class FindCaseFrame extends javax.swing.JFrame {
 
     private CaseList caseList = new CaseList();
 
-
     public FindCaseFrame() {
-        
+
         initComponents();
         ScamShieldStyle.stylePrimaryButton(btnSearch);
         for (javax.swing.JButton b : new javax.swing.JButton[]{btnMarkResolved, btnDelete, btnBack}) {
@@ -34,13 +33,16 @@ public class FindCaseFrame extends javax.swing.JFrame {
         jTextArea1.setLineWrap(true);
         jTextArea1.setWrapStyleWord(true);
 
-     
+        // window a bit wider than 900 so the right side of the form isn't cut off (Michal)
+        setSize(950, 720);
+        setLocationRelativeTo(null);
+
     }
 
     public FindCaseFrame(SupportMenuFrame parentWindow) {
         this();
-        this.parentWindow=parentWindow;
-        this.caseList=parentWindow.getCaseList();
+        this.parentWindow = parentWindow;
+        this.caseList = parentWindow.getCaseList();
     }
 
     /**
@@ -264,33 +266,33 @@ public class FindCaseFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
-        if(parentWindow != null){
+        if (parentWindow != null) {
             parentWindow.setVisible(true);
-        }else{
-        SupportMenuFrame menu = new SupportMenuFrame();
-        menu.setLocationRelativeTo(this);
-        menu.setVisible(true);
+        } else {
+            SupportMenuFrame menu = new SupportMenuFrame();
+            menu.setLocationRelativeTo(this);
+            menu.setVisible(true);
         }
         this.dispose();
     }//GEN-LAST:event_btnBackActionPerformed
 
     private void btnMarkResolvedActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMarkResolvedActionPerformed
-        String caseId=txtCaseId.getText().trim();
-        
+        String caseId = txtCaseId.getText().trim();
+
         if (caseId.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Enter a case ID first.");
             return;
-        } 
-        if(caseList.markCaseResolved(caseId)){
-            try{
+        }
+        if (caseList.markCaseResolved(caseId)) {
+            try {
                 caseList.saveToFile();
-            } catch (IOException e){
-                JOptionPane.showMessageDialog(this,"Could not save resolved case.");
-                return;         
+            } catch (IOException e) {
+                JOptionPane.showMessageDialog(this, "Could not save resolved case.");
+                return;
             }
             jTextArea1.setText(caseList.findById(caseId).toString());
-            JOptionPane.showMessageDialog(this,"Case marked as resolved,");
-        }else{
+            JOptionPane.showMessageDialog(this, "Case marked as resolved,");
+        } else {
             jTextArea1.setText("No case found with ID: " + caseId);
         }//GEN-LAST:event_btnMarkResolvedActionPerformed
     }
@@ -301,41 +303,41 @@ public class FindCaseFrame extends javax.swing.JFrame {
         if (caseId.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Enter a case ID.");
             return;
-        } 
-        SupportCase supportCase=caseList.findById(caseId);
-        if(supportCase == null){
+        }
+        SupportCase supportCase = caseList.findById(caseId);
+        if (supportCase == null) {
             jTextArea1.setText("No Case found with ID: " + caseId);
             return;
-            }
-         if(supportCase.isResolved()){
-                message="This case is resolved,";
-            }else{
-                message="This case is still open.";
-            }
-            jTextArea1.setText(message + "\n\n" +supportCase.toString());
-                  
-                    
+        }
+        if (supportCase.isResolved()) {
+            message = "This case is resolved,";
+        } else {
+            message = "This case is still open.";
+        }
+        jTextArea1.setText(message + "\n\n" + supportCase.toString());
+
+
     }//GEN-LAST:event_btnSearchActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
-        String caseId=txtCaseId.getText().trim();
-        
-        if(caseId.isEmpty()){
-             JOptionPane.showMessageDialog(this, "Enter a case ID first.");
-             return;
+        String caseId = txtCaseId.getText().trim();
+
+        if (caseId.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Enter a case ID first.");
+            return;
         }
-        if(caseList.removeCase(caseId)){
-            try{
+        if (caseList.removeCase(caseId)) {
+            try {
                 caseList.saveToFile();
-            }catch (IOException e){
-                 JOptionPane.showMessageDialog(this, "Could not save changes.");
-                 return;
+            } catch (IOException e) {
+                JOptionPane.showMessageDialog(this, "Could not save changes.");
+                return;
             }
-        txtCaseId.setText("");
-        jTextArea1.setText("");
-        JOptionPane.showMessageDialog(this, "Case deleted successfully.");
-    }else{
-        jTextArea1.setText("No case found with ID: "+ caseId);
+            txtCaseId.setText("");
+            jTextArea1.setText("");
+            JOptionPane.showMessageDialog(this, "Case deleted successfully.");
+        } else {
+            jTextArea1.setText("No case found with ID: " + caseId);
         }
     }//GEN-LAST:event_btnDeleteActionPerformed
 

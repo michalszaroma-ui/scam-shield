@@ -24,7 +24,6 @@ public class ViewCaseFrame extends javax.swing.JFrame {
         initComponents();
         ScamShieldStyle.styleTable(jTable1);
         tblCases.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
-       
 
         pnlContent.setOpaque(false);                  // no grey background behind the table
 
@@ -42,14 +41,18 @@ public class ViewCaseFrame extends javax.swing.JFrame {
         jSearchById.setBorder(ScamShieldStyle.fieldBorder());
 
         ScamShieldStyle.finishFrame(this);
+
+        // window a bit wider than 900 so the right side of the form isn't cut off (Michal)
+        setSize(950, 720);
+        setLocationRelativeTo(null);
     }
 
     public ViewCaseFrame(SupportMenuFrame parentWindow) {
-        
+
         this();
-        this.parentWindow=parentWindow;
+        this.parentWindow = parentWindow;
         //Use the same case list as the support menu
-        this.caseList=parentWindow.getCaseList();
+        this.caseList = parentWindow.getCaseList();
     }
 
     /**
@@ -254,78 +257,77 @@ public class ViewCaseFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
     // Return to the support menu and close the view cases window
     private void btnBackToSupportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackToSupportActionPerformed
-        if(parentWindow != null){
+        if (parentWindow != null) {
             parentWindow.setVisible(true);
-        }else{
-        SupportMenuFrame menu = new SupportMenuFrame();
-        menu.setLocationRelativeTo(this);
-        menu.setVisible(true);
-    }
+        } else {
+            SupportMenuFrame menu = new SupportMenuFrame();
+            menu.setLocationRelativeTo(this);
+            menu.setVisible(true);
+        }
         this.dispose();
-        
+
     }//GEN-LAST:event_btnBackToSupportActionPerformed
     //Refresh the table with every casein the list
     private void btnShowAllCasesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnShowAllCasesActionPerformed
-         System.out.println(getClass().getSimpleName() + " : list "
-    + System.identityHashCode(caseList)
-    + ", cases = " + caseList.getAllCases().size());
-    javax.swing.table.DefaultTableModel model=(javax.swing.table.DefaultTableModel) jTable1.getModel();
-    //Clear the table so clicking show all again does not duplicate rows
-     model.setRowCount(0);
-     //Add one row for each case in the shared list
-     for(SupportCase supportCase : caseList.getAllCases()){
-         String caseType=supportCase.getClass().getSimpleName();
-        
-         String status="Open";
-         if(supportCase.isResolved()){
-             status="Resolved";
-         }
-         model.addRow(new Object[]{
-             supportCase.getCaseId(),
-             caseType,supportCase.getDescription(),
-             status
-         });
-     }
-     if(model.getRowCount() ==0){
-         JOptionPane.showMessageDialog(this, "No cases to display.");
-         }
-     System.out.println("Total saved cases: " + caseList.getAllCases().size());
-     
-    
+        System.out.println(getClass().getSimpleName() + " : list "
+                + System.identityHashCode(caseList)
+                + ", cases = " + caseList.getAllCases().size());
+        javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) jTable1.getModel();
+        //Clear the table so clicking show all again does not duplicate rows
+        model.setRowCount(0);
+        //Add one row for each case in the shared list
+        for (SupportCase supportCase : caseList.getAllCases()) {
+            String caseType = supportCase.getClass().getSimpleName();
+
+            String status = "Open";
+            if (supportCase.isResolved()) {
+                status = "Resolved";
+            }
+            model.addRow(new Object[]{
+                supportCase.getCaseId(),
+                caseType, supportCase.getDescription(),
+                status
+            });
+        }
+        if (model.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this, "No cases to display.");
+        }
+        System.out.println("Total saved cases: " + caseList.getAllCases().size());
+
+
     }//GEN-LAST:event_btnShowAllCasesActionPerformed
 
-  //Find a case by ID and display only that case in the table
+    //Find a case by ID and display only that case in the table
     private void btnFindCaseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFindCaseActionPerformed
-       String caseId=jSearchById.getText().trim();
-       
-       if(caseId.isEmpty()){
-           JOptionPane.showMessageDialog(this, "Please enter a Case ID: ");
-           return;
-       }
-       //Search the shared case list for the entered ID
-       SupportCase foundCase=caseList.findById(caseId);
-       if(foundCase == null){
-           JOptionPane.showMessageDialog(this, "No case found for ID " + caseId);
-           return;
-       }
-      //Show the matching case's status as Open or Resolved      
-       String status="Open";
-       if(foundCase.isResolved()){
-           status="Resolved";
-       }
-      
-       
-       DefaultTableModel model=(DefaultTableModel) jTable1.getModel();
-       //Clear the table so only the matching case is displayed
-       model.setRowCount(0);
-       /*tableModel.addRow(row);*/
-      model.addRow(new Object[]{
-          foundCase.getCaseId(),
-          foundCase.getClass().getSimpleName(),
-          foundCase.getDescription(),
-         status
-      });
-     
+        String caseId = jSearchById.getText().trim();
+
+        if (caseId.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Please enter a Case ID: ");
+            return;
+        }
+        //Search the shared case list for the entered ID
+        SupportCase foundCase = caseList.findById(caseId);
+        if (foundCase == null) {
+            JOptionPane.showMessageDialog(this, "No case found for ID " + caseId);
+            return;
+        }
+        //Show the matching case's status as Open or Resolved      
+        String status = "Open";
+        if (foundCase.isResolved()) {
+            status = "Resolved";
+        }
+
+        DefaultTableModel model = (DefaultTableModel) jTable1.getModel();
+        //Clear the table so only the matching case is displayed
+        model.setRowCount(0);
+        /*tableModel.addRow(row);*/
+        model.addRow(new Object[]{
+            foundCase.getCaseId(),
+            foundCase.getClass().getSimpleName(),
+            foundCase.getDescription(),
+            status
+        });
+
     }//GEN-LAST:event_btnFindCaseActionPerformed
     //Pressing enter selects a matching row already visible in the table
     private void jSearchByIdActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jSearchByIdActionPerformed

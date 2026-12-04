@@ -46,4 +46,4 @@ All data will be saved to and loaded from files.
 - [x] Checkpoint 1 – Project proposal and class diagram
 - [x] Checkpoint 2 – User interface and navigation
 - [x] Checkpoint 3 – Individual sections (29 November)
-- [ ] Final submission – Full prototype with file storage (4 December)
+- [x] Final submission – Full prototype with file storage (4 December)

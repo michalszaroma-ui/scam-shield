@@ -1,14 +1,21 @@
 
+
+
+/*
+ * Project: ScamShield
+ * Section: Victim Support
+ * @author Catherine Wanjiru Njaro
+ * Student ID:25113674
+ *Description:Stores the support and recovery cases and handles saving and loading them between app sessions
+  */
+
 package ca.scamshield.support;
 
 import java.io.*;
 import java.util.ArrayList;
-import java.util.Scanner;
-/**
- *
- * @author catherine
- */
+
 public class CaseList {
+    //One list can store different types of SupportCase objects
     private ArrayList<SupportCase>cases;
     
   
@@ -43,7 +50,7 @@ public class CaseList {
         cases.remove(supportCase);
         return true;
     }
-    //Show a copy of the list
+    //Return a copy so callers cannot add to or remove from the internal list 
     public ArrayList<SupportCase>getAllCases(){
             return new ArrayList<>(cases);
         }
@@ -57,96 +64,29 @@ public class CaseList {
         supportCase.markResolved();
         return true;
     }
-    //Save each case
+    //Save the entire ArrayList to a file
     public void saveToFile() throws IOException{
-        try(PrintWriter output=new PrintWriter("support-cases.txt")){         
+        try(ObjectOutputStream output=new ObjectOutputStream(new FileOutputStream("support-cases-v2.dat"))){         
              
-            for(SupportCase supportCase : cases){
-                output.println(supportCase.toFileString());
-            }if(output.checkError()){
-                throw new IOException("Could not save cases.");
-            }
+            output.writeObject(cases);
         }
     }
-    //Load case from file
+    //Load all saved cases from file
     public void loadFromFile() throws IOException {
-        File file=new File("support-cases.txt");
+        File file=new File("support-cases-v2.dat");
         
         if(!file.exists()){
             return;
         }
-        //keep current cases until loading succeeds
-        ArrayList<SupportCase>loadedCases=new ArrayList<>();
-        try(Scanner input=new Scanner(file)){
-                
-            while(input.hasNextLine()){
-                String line=input.nextLine();
-                
-                if(line.trim().isEmpty()){
-                    continue;
-                }
-                String[] data=line.split("\\|",-1);
-                                 
-                if(data.length < 5){
-                    throw new IOException("Incomplete case Details.");
-                }
-                String caseId=data[1];
-                String description=data[2];
-                SupportCase supportCase;
-                
-            
-                if(!caseId.matches("(FL|AH|IT|OT)(0[1-9]|1[0-2])[0-9]{2}")){
-                    throw new IOException("Invalid case ID in file.");
-                }
-                    if(data.equals("Financial Loss")){
-                        if(data.length != 6){
-                        throw new IOException("Invalid financial loss details.");
-                    }
-                    double amount=Double.parseDouble(data[4]);
-                    
-                    supportCase=new FinancialLossCase(caseId,description,amount,data[5]);
-                
-                }else if(data[0].equals("Identity Theft")){
-                    if(data.length !=5){
-                        throw new IOException("Invalid identity theft details.");
-                    }
-                    supportCase=new IdentityTheftCase(caseId,description,data[4]);
-                            
-                    } else if (data[0].equals("Account Hack")){
-                        if(data.length !=6){
-                            throw new IOException("Invalid access restored value.");
-                        }
-                    AccountHackCase accountCase=new AccountHackCase(caseId,description,data[4]);
-                            
-                    accountCase.setAccessRestored(Boolean.parseBoolean(data[5]));
-                          supportCase=accountCase;
-                            
-                      }else {
-                            throw new IOException("Unknown case type.");
-                    }   
-                    if(!data[3].equalsIgnoreCase("True")&& !data[3].equalsIgnoreCase("false")){
-                        throw new IOException("Invalid resolved value");
-                    }
-                        if(Boolean.parseBoolean(data[3])){
-                            supportCase.markResolved();
-                        }
-                    //check for duplicate IDS in the file
-                    for(SupportCase existingCase : loadedCases){
-                        if(existingCase.getCaseId().equals(caseId)){
-                            throw new IOException("Duplicate case ID in file.");
-                        }
-                    }
-                       loadedCases.add(supportCase);
-                    }
-                    if(input.ioException() != null){
-                        throw new IOException();
-                    }
-                    }catch (IllegalArgumentException e){
-                        throw new IOException("Invalid case details in file.",e);
-                    }
-                     cases=loadedCases;   
-                    
-        
+        try(ObjectInputStream input=new ObjectInputStream(new FileInputStream(file))){
+            cases=(ArrayList<SupportCase>)input.readObject();
+        }catch(ClassNotFoundException e){
+            throw new IOException("Could not load cases.", e);
+        }
     }
 }
+    
+    
+        
+
 

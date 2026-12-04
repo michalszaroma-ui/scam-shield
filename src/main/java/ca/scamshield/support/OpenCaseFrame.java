@@ -1,58 +1,65 @@
 /*
- *  SupportMenuFrame.java
- *
- *  Rev 1
- *
- *  06/11/2026
- *
- *  @author Catherine Njaro
+ * Project: ScamShield
+ * Section: Victim Support
+ * @author Catherine Wanjiru Njaro
+ * Student ID:25113674
+ * Description:Let the user open a Vistim case by selecting a scam type and entering a description and 
+ * case details.The form checks the required fields,generates a unique case ID, and saves the case.
  */
 package ca.scamshield.support;
 
 import ca.scamshield.ScamShieldStyle;
 import javax.swing.JOptionPane;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import java.io.IOException;
 
+    
 public class OpenCaseFrame extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(OpenCaseFrame.class.getName());
     private javax.swing.JFrame parentWindow;
-    private CaseList caseList = new CaseList();
+    private CaseList caseList;
+    private String generatedCaseId="";
 
     public OpenCaseFrame() {
-        ScamShieldStyle.applyPage(this);              // white dotted page - must come BEFORE initComponents()
+            this(null);
+    }
+    public OpenCaseFrame(SupportMenuFrame parentWindow){
+        this.parentWindow=parentWindow;
+        //Use case list from the support menu or get one to a new menu
+        if(parentWindow == null){
+            caseList=new SupportMenuFrame().getCaseList();
+        }else{
+            caseList=parentWindow.getCaseList();
+        }
+  
+      
         initComponents();
-
-        ScamShieldStyle.replaceHeader(pnlHeader, "Victim Support",
-                "Open a Case", "Select the case type and complete the relevant fields");
-        ScamShieldStyle.replaceFooter(pnlFooter, "Victim Support", "Open a Case");
-
-        // the two columns become see-through so the dotted page shows
+     
+      
+        // Let the dotted background show through both panels
         pnlLeft.setOpaque(false);
-        pnlRight.setOpaque(false);
         pnlForm.setOpaque(false);
 
         // labels in the shared font and colour
-        for (javax.swing.JLabel l : new javax.swing.JLabel[]{
-            lblCaseId, lblCaseType, lblDescription, lblAmountLost, lblPlatform, lblPaymentMethod,
-            lblDocumentType, lblAccessRestored, lblSenderAddress, lblSuspiciousLink, lblCompany, lblContactMethod}) {
-            l.setFont(ScamShieldStyle.LABEL_FONT);
-            l.setForeground(ScamShieldStyle.TEXT);
-        }
+       for (javax.swing.JLabel label : new javax.swing.JLabel[]{
+                lblCaseId, lblDescription,lblPlatform}){
+            label.setFont(ScamShieldStyle.LABEL_FONT);
+            label.setForeground(ScamShieldStyle.TEXT);
+       }
+            txtDescription.setRows(5);
+            txtDescription.setLineWrap(true);
+            txtDescription.setWrapStyleWord(true);
+            txtDescription.setText("");
+            txtGenerateCaseId.setBorder(ScamShieldStyle.fieldBorder());
+            updateCaseDetails();
+        
+    
+       }
 
-        // thin blue-grey border on every text field
-        for (javax.swing.JTextField f : new javax.swing.JTextField[]{
-            txtCaseId, txtDescription, txtAmountLost, txtPlatform,
-            txtDocumentType, txtSenderAddress, txtSuspiciousLink, txtCompany}) {
-            f.setBorder(ScamShieldStyle.fieldBorder());
-        }
-
-        ScamShieldStyle.stylePrimaryButton(btnOpenCase);   // main action is blue
-        ScamShieldStyle.styleButton(btnClear);
-        ScamShieldStyle.styleButton(btnBack);
-
-        ScamShieldStyle.finishFrame(this);
-    }
-
+    
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -63,336 +70,151 @@ public class OpenCaseFrame extends javax.swing.JFrame {
     private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
+        supportDottedPanel1 = new ca.scamshield.support.SupportDottedPanel();
         pnlHeader = new javax.swing.JPanel();
-        lblTitle = new javax.swing.JLabel();
-        lblSubtitle = new javax.swing.JLabel();
+        openCaseHeader1 = new ca.scamshield.support.OpenCaseHeader();
         pnlFooter = new javax.swing.JPanel();
-        lblFooter1 = new javax.swing.JLabel();
+        openCaseFooter2 = new ca.scamshield.support.OpenCaseFooter();
         pnlForm = new javax.swing.JPanel();
-        pnlRight = new javax.swing.JPanel();
-        lblDocumentType = new javax.swing.JLabel();
-        txtDocumentType = new javax.swing.JTextField();
-        lblAccessRestored = new javax.swing.JLabel();
-        jAccessRestored = new javax.swing.JComboBox<>();
-        lblSenderAddress = new javax.swing.JLabel();
-        txtSenderAddress = new javax.swing.JTextField();
-        lblSuspiciousLink = new javax.swing.JLabel();
-        txtSuspiciousLink = new javax.swing.JTextField();
-        lblCompany = new javax.swing.JLabel();
-        txtCompany = new javax.swing.JTextField();
-        lblContactMethod = new javax.swing.JLabel();
-        jContactMethod = new javax.swing.JComboBox<>();
-        jPanel1 = new javax.swing.JPanel();
         pnlLeft = new javax.swing.JPanel();
-        lblCaseId = new javax.swing.JLabel();
-        txtCaseId = new javax.swing.JTextField();
         jCaseType = new javax.swing.JComboBox<>();
-        lblCaseType = new javax.swing.JLabel();
         lblDescription = new javax.swing.JLabel();
-        txtDescription = new javax.swing.JTextField();
-        lblAmountLost = new javax.swing.JLabel();
-        txtAmountLost = new javax.swing.JTextField();
+        txtDescription = new javax.swing.JTextArea();
+        txtGenerateCaseId = new javax.swing.JTextField();
+        lblCaseId = new javax.swing.JLabel();
         lblPlatform = new javax.swing.JLabel();
-        txtPlatform = new javax.swing.JTextField();
-        jPaymentMethod = new javax.swing.JComboBox<>();
-        lblPaymentMethod = new javax.swing.JLabel();
+        txtPlatformName = new javax.swing.JTextField();
+        lblCaseType = new javax.swing.JLabel();
+        btnViewCases = new javax.swing.JButton();
         btnOpenCase = new javax.swing.JButton();
         btnBack = new javax.swing.JButton();
         btnClear = new javax.swing.JButton();
+        btnGenerateId = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Scam Shield - Victim Support");
 
         pnlHeader.setBackground(new java.awt.Color(30, 58, 95));
-        pnlHeader.setPreferredSize(new java.awt.Dimension(800, 90));
+        pnlHeader.setMaximumSize(new java.awt.Dimension(219, 43));
+        pnlHeader.setMinimumSize(new java.awt.Dimension(219, 43));
+        pnlHeader.setName("Open a Case"); // NOI18N
+        pnlHeader.setOpaque(false);
+        pnlHeader.setPreferredSize(new java.awt.Dimension(10, 140));
         pnlHeader.setLayout(new java.awt.BorderLayout());
-
-        lblTitle.setBackground(new java.awt.Color(36, 119, 116));
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(255, 255, 255));
-        lblTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblTitle.setText("Open a case");
-        lblTitle.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 0, 0, 0));
-        pnlHeader.add(lblTitle, java.awt.BorderLayout.CENTER);
-
-        lblSubtitle.setBackground(new java.awt.Color(36, 119, 116));
-        lblSubtitle.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        lblSubtitle.setForeground(new java.awt.Color(200, 215, 235));
-        lblSubtitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblSubtitle.setText("Select case type and complete relevant fields");
-        lblSubtitle.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 12, 0));
-        pnlHeader.add(lblSubtitle, java.awt.BorderLayout.SOUTH);
+        pnlHeader.add(openCaseHeader1, java.awt.BorderLayout.CENTER);
 
         pnlFooter.setBackground(new java.awt.Color(30, 58, 95));
-        pnlFooter.setPreferredSize(new java.awt.Dimension(800, 40));
+        pnlFooter.setOpaque(false);
+        pnlFooter.setPreferredSize(new java.awt.Dimension(10, 32));
         pnlFooter.setLayout(new java.awt.BorderLayout());
+        pnlFooter.add(openCaseFooter2, java.awt.BorderLayout.CENTER);
 
-        lblFooter1.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        lblFooter1.setForeground(new java.awt.Color(200, 215, 235));
-        lblFooter1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblFooter1.setText("SDG 16 - Peace, Justice and Strong Institutions");
-        pnlFooter.add(lblFooter1, java.awt.BorderLayout.CENTER);
-
+        pnlForm.setOpaque(false);
         pnlForm.setLayout(new java.awt.GridBagLayout());
 
-        pnlRight.setPreferredSize(new java.awt.Dimension(300, 350));
-        pnlRight.setLayout(new java.awt.GridBagLayout());
-
-        lblDocumentType.setFont(new java.awt.Font("Liberation Sans", 1, 13)); // NOI18N
-        lblDocumentType.setText("Document Type");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
-        pnlRight.add(lblDocumentType, gridBagConstraints);
-
-        txtDocumentType.setPreferredSize(new java.awt.Dimension(220, 22));
-        txtDocumentType.addActionListener(this::txtDocumentTypeActionPerformed);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.gridheight = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
-        pnlRight.add(txtDocumentType, gridBagConstraints);
-
-        lblAccessRestored.setFont(new java.awt.Font("Liberation Sans", 1, 13)); // NOI18N
-        lblAccessRestored.setText("Access Restored");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
-        pnlRight.add(lblAccessRestored, gridBagConstraints);
-
-        jAccessRestored.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Select an option", "Yes", "No", "Not applicable", " ", " ", " ", " ", " ", " " }));
-        jAccessRestored.addActionListener(this::jAccessRestoredActionPerformed);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 6;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
-        pnlRight.add(jAccessRestored, gridBagConstraints);
-
-        lblSenderAddress.setFont(new java.awt.Font("Liberation Sans", 1, 13)); // NOI18N
-        lblSenderAddress.setText("Sender Address");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
-        pnlRight.add(lblSenderAddress, gridBagConstraints);
-
-        txtSenderAddress.addActionListener(this::txtSenderAddressActionPerformed);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 10;
-        gridBagConstraints.gridheight = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
-        pnlRight.add(txtSenderAddress, gridBagConstraints);
-
-        lblSuspiciousLink.setFont(new java.awt.Font("Liberation Sans", 1, 13)); // NOI18N
-        lblSuspiciousLink.setText("Suspicious Link");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 14;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
-        pnlRight.add(lblSuspiciousLink, gridBagConstraints);
-
-        txtSuspiciousLink.addActionListener(this::txtSuspiciousLinkActionPerformed);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 15;
-        gridBagConstraints.gridheight = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
-        pnlRight.add(txtSuspiciousLink, gridBagConstraints);
-        txtSuspiciousLink.getAccessibleContext().setAccessibleDescription("");
-
-        lblCompany.setFont(new java.awt.Font("Liberation Sans", 1, 13)); // NOI18N
-        lblCompany.setText("Company");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 17;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.insets = new java.awt.Insets(5, 5, 2, 5);
-        pnlRight.add(lblCompany, gridBagConstraints);
-
-        txtCompany.addActionListener(this::txtCompanyActionPerformed);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 18;
-        gridBagConstraints.gridheight = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 8, 5);
-        pnlRight.add(txtCompany, gridBagConstraints);
-
-        lblContactMethod.setFont(new java.awt.Font("Liberation Sans", 1, 13)); // NOI18N
-        lblContactMethod.setText("Contact Method");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 22;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
-        pnlRight.add(lblContactMethod, gridBagConstraints);
-
-        jContactMethod.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Choose contact method", "Phone", "Email", "SMS", "Social Media", "Website", "Other", " ", " ", " ", " ", " " }));
-        jContactMethod.addActionListener(this::jContactMethodActionPerformed);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 26;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 8, 5);
-        pnlRight.add(jContactMethod, gridBagConstraints);
-
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
-        );
-
-        pnlRight.add(jPanel1, new java.awt.GridBagConstraints());
-
+        pnlLeft.setOpaque(false);
         pnlLeft.setPreferredSize(new java.awt.Dimension(300, 350));
         pnlLeft.setLayout(new java.awt.GridBagLayout());
-
-        lblCaseId.setFont(new java.awt.Font("Liberation Sans", 1, 13)); // NOI18N
-        lblCaseId.setText("Case ID");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 0;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
-        pnlLeft.add(lblCaseId, gridBagConstraints);
-
-        txtCaseId.addActionListener(this::txtCaseIdActionPerformed);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 1;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
-        pnlLeft.add(txtCaseId, gridBagConstraints);
 
         jCaseType.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Choose case type", "Financial Loss case", "Identity Theft Case", "Account Hack Case", "Phishing Case", "Online Shopping Case", "Investment Case", "Romance Case", "Job Scam Case", "Impersonation Case", " " }));
         jCaseType.addActionListener(this::jCaseTypeActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 3;
+        gridBagConstraints.gridy = 7;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
+        gridBagConstraints.insets = new java.awt.Insets(10, 5, 5, 10);
         pnlLeft.add(jCaseType, gridBagConstraints);
 
-        lblCaseType.setFont(new java.awt.Font("Liberation Sans", 1, 13)); // NOI18N
-        lblCaseType.setText("Case Type");
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 2;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
-        pnlLeft.add(lblCaseType, gridBagConstraints);
-
         lblDescription.setFont(new java.awt.Font("Liberation Sans", 1, 13)); // NOI18N
-        lblDescription.setText("Description");
+        lblDescription.setText("Case Description");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 4;
+        gridBagConstraints.gridy = 10;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
         pnlLeft.add(lblDescription, gridBagConstraints);
 
-        txtDescription.addActionListener(this::txtDescriptionActionPerformed);
+        txtDescription.setColumns(20);
+        txtDescription.setRows(5);
+        txtDescription.setWrapStyleWord(true);
+        txtDescription.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
+        txtDescription.setMargin(null);
+        txtDescription.setMaximumSize(new java.awt.Dimension(310, 22));
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 5;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
+        gridBagConstraints.insets = new java.awt.Insets(10, 5, 5, 10);
         pnlLeft.add(txtDescription, gridBagConstraints);
 
-        lblAmountLost.setFont(new java.awt.Font("Liberation Sans", 1, 13)); // NOI18N
-        lblAmountLost.setText("Amount Lost");
+        txtGenerateCaseId.setEditable(false);
+        txtGenerateCaseId.setText("Generated after valid details are entered");
+        txtGenerateCaseId.addActionListener(this::txtGenerateCaseIdActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 8;
+        gridBagConstraints.gridy = 23;
+        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
+        gridBagConstraints.insets = new java.awt.Insets(10, 5, 5, 10);
+        pnlLeft.add(txtGenerateCaseId, gridBagConstraints);
+
+        lblCaseId.setFont(new java.awt.Font("Liberation Sans", 1, 13)); // NOI18N
+        lblCaseId.setText("Generated Case ID");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 22;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
-        pnlLeft.add(lblAmountLost, gridBagConstraints);
-
-        txtAmountLost.addActionListener(this::txtAmountLostActionPerformed);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 9;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
-        pnlLeft.add(txtAmountLost, gridBagConstraints);
+        pnlLeft.add(lblCaseId, gridBagConstraints);
 
         lblPlatform.setFont(new java.awt.Font("Liberation Sans", 1, 13)); // NOI18N
         lblPlatform.setText("Platform");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 12;
+        gridBagConstraints.gridy = 15;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.insets = new java.awt.Insets(5, 5, 2, 5);
+        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
         pnlLeft.add(lblPlatform, gridBagConstraints);
 
-        txtPlatform.addActionListener(this::txtPlatformActionPerformed);
+        txtPlatformName.addActionListener(this::txtPlatformNameActionPerformed);
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 20;
-        gridBagConstraints.gridheight = 2;
-        gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
-        gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.weightx = 1.0;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
-        pnlLeft.add(txtPlatform, gridBagConstraints);
-
-        jPaymentMethod.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Choose payment method", "Bank Transfer", "Cash", "Mobile Payment", "Cryptocurrency", "Other", "Not Applicable", " ", " ", " ", " ", " " }));
-        jPaymentMethod.addActionListener(this::jPaymentMethodActionPerformed);
-        gridBagConstraints = new java.awt.GridBagConstraints();
-        gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 26;
+        gridBagConstraints.gridy = 18;
         gridBagConstraints.fill = java.awt.GridBagConstraints.HORIZONTAL;
         gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
-        pnlLeft.add(jPaymentMethod, gridBagConstraints);
+        pnlLeft.add(txtPlatformName, gridBagConstraints);
 
-        lblPaymentMethod.setFont(new java.awt.Font("Liberation Sans", 1, 13)); // NOI18N
-        lblPaymentMethod.setText("PaymentMethod");
+        lblCaseType.setFont(new java.awt.Font("Liberation Sans", 1, 13)); // NOI18N
+        lblCaseType.setText("Case Type");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
-        gridBagConstraints.gridy = 24;
+        gridBagConstraints.gridy = 5;
         gridBagConstraints.anchor = java.awt.GridBagConstraints.WEST;
-        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
-        pnlLeft.add(lblPaymentMethod, gridBagConstraints);
+        gridBagConstraints.insets = new java.awt.Insets(5, 5, 5, 10);
+        pnlLeft.add(lblCaseType, gridBagConstraints);
 
-        btnOpenCase.setBackground(new java.awt.Color(0, 153, 153));
+        btnViewCases.setFont(new java.awt.Font("Liberation Sans", 1, 13)); // NOI18N
+        btnViewCases.setText("View Cases");
+        btnViewCases.addActionListener(this::btnViewCasesActionPerformed);
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 3;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.EAST;
+        gridBagConstraints.insets = new java.awt.Insets(0, 5, 5, 10);
+        pnlLeft.add(btnViewCases, gridBagConstraints);
+
+        btnOpenCase.setBackground(new java.awt.Color(27, 75, 128));
         btnOpenCase.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        btnOpenCase.setText("Open a case");
+        btnOpenCase.setForeground(new java.awt.Color(255, 255, 255));
+        btnOpenCase.setText("Open Case");
         btnOpenCase.setFocusPainted(false);
         btnOpenCase.setMaximumSize(new java.awt.Dimension(165, 26));
         btnOpenCase.setMinimumSize(new java.awt.Dimension(165, 26));
         btnOpenCase.setPreferredSize(new java.awt.Dimension(220, 40));
         btnOpenCase.addActionListener(this::btnOpenCaseActionPerformed);
 
-        btnBack.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        btnBack.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnBack.setForeground(new java.awt.Color(27, 75, 128));
         btnBack.setText("Back to Support Menu");
         btnBack.setFocusPainted(false);
         btnBack.setMaximumSize(new java.awt.Dimension(165, 26));
@@ -400,7 +222,8 @@ public class OpenCaseFrame extends javax.swing.JFrame {
         btnBack.setPreferredSize(new java.awt.Dimension(220, 40));
         btnBack.addActionListener(this::btnBackActionPerformed);
 
-        btnClear.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        btnClear.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnClear.setForeground(new java.awt.Color(27, 75, 128));
         btnClear.setText("Clear");
         btnClear.setFocusPainted(false);
         btnClear.setMaximumSize(new java.awt.Dimension(165, 26));
@@ -408,180 +231,311 @@ public class OpenCaseFrame extends javax.swing.JFrame {
         btnClear.setPreferredSize(new java.awt.Dimension(220, 40));
         btnClear.addActionListener(this::btnClearActionPerformed);
 
+        btnGenerateId.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        btnGenerateId.setText("Generate ID");
+        btnGenerateId.setFocusPainted(false);
+        btnGenerateId.setMaximumSize(new java.awt.Dimension(165, 26));
+        btnGenerateId.setMinimumSize(new java.awt.Dimension(165, 26));
+        btnGenerateId.setPreferredSize(new java.awt.Dimension(220, 40));
+        btnGenerateId.addActionListener(this::btnGenerateIdActionPerformed);
+
+        javax.swing.GroupLayout supportDottedPanel1Layout = new javax.swing.GroupLayout(supportDottedPanel1);
+        supportDottedPanel1.setLayout(supportDottedPanel1Layout);
+        supportDottedPanel1Layout.setHorizontalGroup(
+            supportDottedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(supportDottedPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(supportDottedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(supportDottedPanel1Layout.createSequentialGroup()
+                        .addGap(14, 14, 14)
+                        .addComponent(btnBack, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(53, 53, 53)
+                        .addComponent(btnGenerateId, javax.swing.GroupLayout.PREFERRED_SIZE, 166, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnClear, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(40, 40, 40)
+                        .addComponent(btnOpenCase, javax.swing.GroupLayout.PREFERRED_SIZE, 114, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(54, 54, 54))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, supportDottedPanel1Layout.createSequentialGroup()
+                        .addGroup(supportDottedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(pnlHeader, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(pnlLeft, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(supportDottedPanel1Layout.createSequentialGroup()
+                                .addGap(0, 0, Short.MAX_VALUE)
+                                .addComponent(pnlFooter, javax.swing.GroupLayout.PREFERRED_SIZE, 840, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(pnlForm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap())
+        );
+        supportDottedPanel1Layout.setVerticalGroup(
+            supportDottedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(supportDottedPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(pnlHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(18, 18, 18)
+                .addGroup(supportDottedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(supportDottedPanel1Layout.createSequentialGroup()
+                        .addGap(50, 50, 50)
+                        .addComponent(pnlForm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(pnlLeft, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(supportDottedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(btnOpenCase, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnClear, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnBack, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnGenerateId, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(pnlFooter, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(14, 14, 14))
+        );
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(pnlForm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(pnlHeader, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(6, 6, 6)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(pnlLeft, javax.swing.GroupLayout.PREFERRED_SIZE, 384, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(pnlRight, javax.swing.GroupLayout.PREFERRED_SIZE, 406, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(btnOpenCase, javax.swing.GroupLayout.PREFERRED_SIZE, 142, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(btnClear, javax.swing.GroupLayout.PREFERRED_SIZE, 109, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(68, 68, 68)
-                                .addComponent(btnBack, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(26, 26, 26))))))
-            .addComponent(pnlFooter, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(supportDottedPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 889, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(17, 17, 17))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(pnlHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(24, 24, 24)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(50, 50, 50)
-                        .addComponent(pnlForm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(pnlLeft, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(pnlRight, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnOpenCase, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnClear, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnBack, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 17, Short.MAX_VALUE)
-                .addComponent(pnlFooter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addGap(0, 6, Short.MAX_VALUE)
+                .addComponent(supportDottedPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 632, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
-        setBounds(0, 0, 814, 610);
+        setBounds(0, 0, 890, 675);
     }// </editor-fold>//GEN-END:initComponents
-
+//Reset the form so the user can neter a new case
     private void btnClearActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnClearActionPerformed
-        txtCaseId.setText("");
+        
         txtDescription.setText("");
-        txtAmountLost.setText("");
-        txtPlatform.setText("");
-        txtDocumentType.setText("");
-        txtSenderAddress.setText("");
-        txtSuspiciousLink.setText("");
-        txtCompany.setText("");
-
+        txtPlatformName.setText("");  
+        
         jCaseType.setSelectedIndex(0);
-        jPaymentMethod.setSelectedIndex(0);
-        jAccessRestored.setSelectedIndex(0);
-        jContactMethod.setSelectedIndex(0);
-
-        txtCaseId.requestFocus();
+        generatedCaseId="";
+        txtGenerateCaseId.setText("Generated when saved");
+        jCaseType.requestFocusInWindow();
     }//GEN-LAST:event_btnClearActionPerformed
-
-    private void txtCaseIdActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCaseIdActionPerformed
-        JOptionPane.showMessageDialog(this, "Case ID: " + txtCaseId.getText());
-    }//GEN-LAST:event_txtCaseIdActionPerformed
-
-    private void txtDescriptionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtDescriptionActionPerformed
-        JOptionPane.showMessageDialog(this, "Description: " + txtDescription.getText());
-    }//GEN-LAST:event_txtDescriptionActionPerformed
-
-    private void txtAmountLostActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtAmountLostActionPerformed
-        JOptionPane.showMessageDialog(this, "Case ID: " + txtAmountLost.getText());
-    }//GEN-LAST:event_txtAmountLostActionPerformed
-
-    private void txtPlatformActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPlatformActionPerformed
-        JOptionPane.showMessageDialog(this, "Platform: " + txtPlatform.getText());
-    }//GEN-LAST:event_txtPlatformActionPerformed
-
+    //Clear the old caseId and update details label when the case type changes
     private void jCaseTypeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jCaseTypeActionPerformed
-        if (jCaseType.getSelectedIndex() > 0) {
-            JOptionPane.showMessageDialog(this, "Selected: " + jCaseType.getSelectedItem());
-        }
-
+      
+         generatedCaseId="";
+         txtGenerateCaseId.setText("");
+         updateCaseDetails();
     }//GEN-LAST:event_jCaseTypeActionPerformed
-
-    private void jPaymentMethodActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jPaymentMethodActionPerformed
-        if (jPaymentMethod.getSelectedIndex() > 0) {
-            JOptionPane.showMessageDialog(this, "Payment method: " + jPaymentMethod.getSelectedItem());
-        }
-    }//GEN-LAST:event_jPaymentMethodActionPerformed
-
-    private void jAccessRestoredActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jAccessRestoredActionPerformed
-        if (jAccessRestored.getSelectedIndex() > 0) {
-            JOptionPane.showMessageDialog(this, "Access Restored: " + jAccessRestored.getSelectedItem());
-        }
-    }//GEN-LAST:event_jAccessRestoredActionPerformed
-
-    private void txtSenderAddressActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSenderAddressActionPerformed
-        JOptionPane.showMessageDialog(this, "Sender Address: " + txtSenderAddress.getText());
-    }//GEN-LAST:event_txtSenderAddressActionPerformed
-
-    private void txtSuspiciousLinkActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSuspiciousLinkActionPerformed
-        JOptionPane.showMessageDialog(this, "Suspicious Link: " + txtSuspiciousLink.getText());
-    }//GEN-LAST:event_txtSuspiciousLinkActionPerformed
-
-    private void txtCompanyActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCompanyActionPerformed
-        JOptionPane.showMessageDialog(this, "Company: " + txtCompany.getText());
-    }//GEN-LAST:event_txtCompanyActionPerformed
-
-    private void jContactMethodActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jContactMethodActionPerformed
-        if (jContactMethod.getSelectedIndex() > 0) {
-            JOptionPane.showMessageDialog(this, "Contact method: " + jContactMethod.getSelectedItem());
-        }
-    }//GEN-LAST:event_jContactMethodActionPerformed
-
-    private void txtDocumentTypeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtDocumentTypeActionPerformed
-        JOptionPane.showMessageDialog(this, "Document Type: " + txtDocumentType.getText());
-    }//GEN-LAST:event_txtDocumentTypeActionPerformed
-
+    //Check the required fields before opening a new case
     private void btnOpenCaseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnOpenCaseActionPerformed
-        javax.swing.JOptionPane.showMessageDialog(this, "Case form submitted.");
-        String caseId = txtCaseId.getText().trim();
-        String caseType = jCaseType.getSelectedItem().toString();
-        String description = txtDescription.getText().trim();
-
-        if (!caseId.matches("(FL|IT|AH|PH|OS|IN|RS|JS|IM)\\d{4}")) {
-            JOptionPane.showMessageDialog(this, "Invalid Case ID.");
+        String selected=(String) jCaseType.getSelectedItem();
+        if(jCaseType.getSelectedIndex() <= 0 ||selected == null || selected.isBlank()){
+            JOptionPane.showMessageDialog(this,"Select a case type");
+            jCaseType.requestFocusInWindow();
             return;
         }
-        if (jCaseType.getSelectedIndex() == 0) {
-            JOptionPane.showMessageDialog(this, "Please select a case type");
+        //Remove "Case" or "case" from the end of the label so it matches the switch cases
+        String caseType=selected.trim();
+        if(caseType.endsWith( " Case") || caseType.endsWith(" case")){
+            caseType=caseType.substring(0 ,caseType.length() -5);
+        }
+        String description=txtDescription.getText().trim();
+        String detail=txtPlatformName.getText().trim();
+        
+        //If a required field is empty, show a message and return focus to that field
+        if(description.isEmpty()){
+             JOptionPane.showMessageDialog(this,"Enter a case description.");
+             txtDescription.requestFocusInWindow();
+             return;
+        }
+        if(detail.isEmpty()){
+             JOptionPane.showMessageDialog(this,"Enter case details.");
+             txtPlatformName.requestFocusInWindow();
+             return;
+        }
+        String notProvided="Not provided";
+        try{
+        String caseId=generateCaseId(caseType);
+        SupportCase newCase;
+        //Create the correct case object for the selected case type
+        switch(caseType){
+            case"Financial Loss":
+                newCase=new FinancialLossCase(caseId,description,
+                    readAmount(detail),notProvided);
+                    break;
+            case"Identity Theft":
+                    newCase=new IdentityTheftCase(caseId,description,detail);
+                    break;
+            
+            case"Account Hack":
+                    newCase=new AccountHackCase(caseId,description,detail);
+                    break;
+            
+            case"Phishing":
+                    newCase=new PhishingCase(caseId,description,detail,notProvided);
+                    break;
+            case"Online Shopping":
+                    newCase=new OnlineShoppingCase(caseId,description,notProvided,readAmount(detail));
+                    break;
+             case"Investment":
+                    newCase=new InvestmentCase(caseId,description,notProvided,readAmount(detail));
+                    break;
+            case"Romance":
+                    newCase=new RomanceCase(caseId,description,readAmount(detail),notProvided);
+                    break;
+            case"Job Scam":
+                    newCase=new JobScamCase(caseId,description,notProvided,readAmount(detail));
+                    break;
+            case"Impersonation":
+                    newCase=new ImpersonationCase(caseId,description,detail,notProvided);
+                    break;
+            default:
+                JOptionPane.showMessageDialog(this, "Select a valid case type.");
+                return;
+               
+                  
+        }
+        //Add the new case to the list and save it to a file
+        caseList.addCase(newCase);
+        try{
+         caseList.saveToFile();
+        }catch(IOException e){
+            JOptionPane.showMessageDialog(this,"Could not save case.");
             return;
         }
-        String amount = txtAmountLost.getText();
-        String platform = txtPlatform.getText();
-        String paymentMethod = jPaymentMethod.getSelectedItem().toString();
-        String documentType = txtDocumentType.getText();
-        String accessRestored = jAccessRestored.getSelectedItem().toString();
-        String sender = txtSenderAddress.getText();
-        String link = txtSuspiciousLink.getText();
-        String company = txtCompany.getText();
-        String contactMethod = jContactMethod.getSelectedItem().toString();
-
-        JOptionPane.showMessageDialog(this, "Case details entered successfully\n\n"
-                + "Case ID: " + caseId + "\n "
-                + "Case Type: " + caseType + "\n"
-                + "Description: " + description + "\n "
-                + "Amount Lost: " + amount + "\n"
-                + "Platform: " + platform + "\n"
-                + "Payment Method: " + paymentMethod + "\n"
-                + "Document Type: " + documentType + "\n"
-                + "Access Restored: " + accessRestored + "\n"
-                + "Sender Address: " + sender + "\n"
-                + "Suspicious Link: " + link + "\n"
-                + "Company: " + company + "\n"
-                + "Contact Method: " + contactMethod);
-
-
+        
+            JOptionPane.showMessageDialog(this, "Case opened.Case ID: " + caseId);
+            btnClearActionPerformed(evt);
+        
+        }catch(NumberFormatException ex){
+            JOptionPane.showMessageDialog(this, "Enter a non negative amount such as 25.00.");
+            txtPlatformName.requestFocusInWindow();
+    
+            
+        }catch(IllegalArgumentException | java.io.UncheckedIOException ex){
+            JOptionPane.showMessageDialog(this, ex.getMessage());
+        }
+}
+    //read the amount and check that it is valid
+    private double readAmount(String text){
+        double amount=Double.parseDouble(text);
+        if(!Double.isFinite(amount)||amount < 0){
+            throw new NumberFormatException("Invalid amount.");
+        }
+        return amount;
+    
+      
     }//GEN-LAST:event_btnOpenCaseActionPerformed
-
+    //Show existing support menu or open a new one
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
+        if(parentWindow != null){
+           parentWindow.setVisible(true);
+        }else{
         SupportMenuFrame menu = new SupportMenuFrame();
         menu.setLocationRelativeTo(this);
         menu.setVisible(true);
+        }
         this.dispose();
 
     }//GEN-LAST:event_btnBackActionPerformed
+//Show current case ID 
+    private void txtGenerateCaseIdActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtGenerateCaseIdActionPerformed
+        JOptionPane.showMessageDialog(this, "Case ID: " + txtGenerateCaseId.getText());
+    }//GEN-LAST:event_txtGenerateCaseIdActionPerformed
+// Generate and display case ID 
+    private void btnGenerateIdActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGenerateIdActionPerformed
+        String selected=(String) jCaseType.getSelectedItem();
+        
+        if(jCaseType.getSelectedIndex() <= 0 || selected == null || selected.isBlank()){
+            JOptionPane.showMessageDialog(this, "Please select a case type.");
+            return;
+        }
+        String caseType=selected.trim();
+        if(caseType.endsWith(" Case")||caseType.endsWith( "case")){
+            caseType=caseType.substring(0, caseType.length() -5);
+        }
+        
+        if(txtDescription.getText().isBlank()){
+            JOptionPane.showMessageDialog(this, "Enter a description first");
+            txtDescription.requestFocusInWindow();
+            return;
+        }
+        if(txtPlatformName.getText().isBlank()){
+            JOptionPane.showMessageDialog(this, "Enter case detail.");
+            txtPlatformName.requestFocusInWindow();
+            return;
+        }
+        System.out.println("Selected case type: [" + caseType + "]");
+        generatedCaseId=generateCaseId(caseType);
+        txtGenerateCaseId.setText(generatedCaseId);
+    }//GEN-LAST:event_btnGenerateIdActionPerformed
 
+    private void txtPlatformNameActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPlatformNameActionPerformed
+      
+    }//GEN-LAST:event_txtPlatformNameActionPerformed
+//open the view cases screen using the same case list as the support menu
+    private void btnViewCasesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnViewCasesActionPerformed
+        SupportMenuFrame menu;
+        if(parentWindow == null){
+            menu= new SupportMenuFrame(caseList);
+        }else{
+            menu=(SupportMenuFrame) parentWindow;
+        }
+        ViewCaseFrame view=new ViewCaseFrame(menu);
+        view.setLocationRelativeTo(this);
+        view.setVisible(true);
+    }//GEN-LAST:event_btnViewCasesActionPerformed
+    //Build the ID from the case type prefix
+        private String generateCaseId(String caseType){
+        String prefix;
+        switch(caseType){
+            case"Account Hack":
+                prefix="AH";
+                break;
+            case"Phishing":
+                prefix="PH";
+                break;
+            case"Online Shopping":
+                prefix="OS";
+                break;
+            case"Romance":
+                prefix="RS";
+                break;
+            case"Impersonation":
+                prefix="IM";
+                break;
+            case"Financial Account Hack":
+                prefix="AH";
+                break;
+            case"Investment":
+                prefix="IN";
+                break;
+            case"Financial ":
+                prefix="AH";
+                break;
+            case"Financial Loss":
+                prefix="FL";
+                break;
+            case"Identity Theft":
+                prefix="IT";
+                break;
+            case"Job Scam":
+                prefix="JS";
+                break;
+            default:
+                throw new IllegalArgumentException("Select a case type.");
+            
+        }
+        //Get current month and year in MMyy format and start case sequence at 1
+        String monthYear=LocalDate.now().format(DateTimeFormatter.ofPattern("MMyy"));
+        int number=1;
+        String caseId;
+        //Start at 001 and keep trying until the ID is unused
+        do{
+            caseId=prefix + monthYear + "-" + String.format(Locale.ROOT,"%03d",number);
+            number++;
+        }  while(caseList.findById(caseId) !=null);
+        return caseId;
+    }
     /**
      * @param args the command line arguments
      */
@@ -601,7 +555,7 @@ public class OpenCaseFrame extends javax.swing.JFrame {
         } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
             logger.log(java.util.logging.Level.SEVERE, null, ex);
         }
-        //</editor-fold>
+        
 
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> new OpenCaseFrame().setVisible(true));
@@ -610,39 +564,79 @@ public class OpenCaseFrame extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBack;
     private javax.swing.JButton btnClear;
+    private javax.swing.JButton btnGenerateId;
     private javax.swing.JButton btnOpenCase;
-    private javax.swing.JComboBox<String> jAccessRestored;
+    private javax.swing.JButton btnViewCases;
     private javax.swing.JComboBox<String> jCaseType;
-    private javax.swing.JComboBox<String> jContactMethod;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JComboBox<String> jPaymentMethod;
-    private javax.swing.JLabel lblAccessRestored;
-    private javax.swing.JLabel lblAmountLost;
     private javax.swing.JLabel lblCaseId;
     private javax.swing.JLabel lblCaseType;
-    private javax.swing.JLabel lblCompany;
-    private javax.swing.JLabel lblContactMethod;
     private javax.swing.JLabel lblDescription;
-    private javax.swing.JLabel lblDocumentType;
-    private javax.swing.JLabel lblFooter1;
-    private javax.swing.JLabel lblPaymentMethod;
     private javax.swing.JLabel lblPlatform;
-    private javax.swing.JLabel lblSenderAddress;
-    private javax.swing.JLabel lblSubtitle;
-    private javax.swing.JLabel lblSuspiciousLink;
-    private javax.swing.JLabel lblTitle;
+    private ca.scamshield.support.OpenCaseFooter openCaseFooter2;
+    private ca.scamshield.support.OpenCaseHeader openCaseHeader1;
     private javax.swing.JPanel pnlFooter;
     private javax.swing.JPanel pnlForm;
     private javax.swing.JPanel pnlHeader;
     private javax.swing.JPanel pnlLeft;
-    private javax.swing.JPanel pnlRight;
-    private javax.swing.JTextField txtAmountLost;
-    private javax.swing.JTextField txtCaseId;
-    private javax.swing.JTextField txtCompany;
-    private javax.swing.JTextField txtDescription;
-    private javax.swing.JTextField txtDocumentType;
-    private javax.swing.JTextField txtPlatform;
-    private javax.swing.JTextField txtSenderAddress;
-    private javax.swing.JTextField txtSuspiciousLink;
+    private ca.scamshield.support.SupportDottedPanel supportDottedPanel1;
+    private javax.swing.JTextArea txtDescription;
+    private javax.swing.JTextField txtGenerateCaseId;
+    private javax.swing.JTextField txtPlatformName;
     // End of variables declaration//GEN-END:variables
+
+       
+     //Change the details label to show what to enter for the selected case type
+       
+        private void updateCaseDetails(){
+           
+            String caseType=(String)jCaseType.getSelectedItem();
+            lblPlatform.setText("Case Details");       
+            
+            //keep default label if no case type is selected
+            if(caseType == null){
+            return;
+            }
+            //Set details label based on the selected case type       
+            switch(caseType){
+                case"Online Shopping Case":
+                    lblPlatform.setText("Amount paid (€)");
+                    break;
+        
+                case"Financial Loss case":
+                case"Investment Case":
+                case"Romance Case":
+                    lblPlatform.setText("Amount lost (€)");
+                    break;
+                case"Job Scam Case":
+                    lblPlatform.setText("Fee paid (€)");
+                    break;
+
+                case"Account Hack Case":
+                    lblPlatform.setText("Platform name");
+                    break;
+                case"Identity Theft Case":
+                    lblPlatform.setText("Information stolen");
+                    break;
+                case"Phishing Case":
+                    lblPlatform.setText("Sender email or phone");
+                    break;
+                case"Impersonation Case":
+                    lblPlatform.setText("Organisation name");
+                    break;
+                    
+                default:
+                    lblPlatform.setText("Case Details");
+            }
+        
+      }
 }
+  
+       
+           
+          
+           
+           
+      
+        
+         
+    

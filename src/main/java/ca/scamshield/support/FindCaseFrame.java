@@ -1,31 +1,27 @@
 /*
- *  SupportMenuFrame.java
- *
- *  Rev 1
- *
- *  06/11/2026
- *
- *  @author Catherine Njaro
+ * Project: ScamShield
+ * Section: Victim Support
+ * @author Catherine Wanjiru Njaro
+ * Student ID:25113674
+ * Description:Let user find a support case by ID,view its recovery advice,mark it as resolved or delete it
  */
 package ca.scamshield.support;
 
 import ca.scamshield.ScamShieldStyle;
 import javax.swing.JOptionPane;
+import java.io.IOException;
 
 public class FindCaseFrame extends javax.swing.JFrame {
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FindCaseFrame.class.getName());
     private javax.swing.JFrame parentWindow;
+
     private CaseList caseList = new CaseList();
 
+
     public FindCaseFrame() {
-        ScamShieldStyle.applyPage(this);
+        
         initComponents();
-
-        ScamShieldStyle.replaceHeader(pnlHeader, "Victim Support",
-                "Find a Case", "Search, view guidance and manage a case");
-        ScamShieldStyle.replaceFooter(pnlFooter, "Victim Support", "Find a Case");
-
         ScamShieldStyle.stylePrimaryButton(btnSearch);
         for (javax.swing.JButton b : new javax.swing.JButton[]{btnMarkResolved, btnDelete, btnBack}) {
             ScamShieldStyle.styleButton(b);
@@ -35,12 +31,16 @@ public class FindCaseFrame extends javax.swing.JFrame {
         jText.setFont(ScamShieldStyle.HEADING_FONT);          // "Case Details & Recovery Guidance"
         jText.setForeground(ScamShieldStyle.LOGO_GREEN);
         jTextArea1.setFont(ScamShieldStyle.LABEL_FONT);
+        jTextArea1.setLineWrap(true);
+        jTextArea1.setWrapStyleWord(true);
 
-        ScamShieldStyle.finishFrame(this);
+     
     }
 
-    FindCaseFrame(SupportMenuFrame aThis) {
+    public FindCaseFrame(SupportMenuFrame parentWindow) {
         this();
+        this.parentWindow=parentWindow;
+        this.caseList=parentWindow.getCaseList();
     }
 
     /**
@@ -53,9 +53,9 @@ public class FindCaseFrame extends javax.swing.JFrame {
     private void initComponents() {
         java.awt.GridBagConstraints gridBagConstraints;
 
+        supportDottedPanel1 = new ca.scamshield.support.SupportDottedPanel();
         pnlHeader = new javax.swing.JPanel();
-        lblTitle = new javax.swing.JLabel();
-        lblSubtitle = new javax.swing.JLabel();
+        findCaseHeader1 = new ca.scamshield.support.FindCaseHeader();
         pnlButtons = new javax.swing.JPanel();
         btnBack = new javax.swing.JButton();
         jText = new javax.swing.JLabel();
@@ -68,36 +68,24 @@ public class FindCaseFrame extends javax.swing.JFrame {
         jTextArea1 = new javax.swing.JTextArea();
         btnDelete = new javax.swing.JButton();
         pnlFooter = new javax.swing.JPanel();
-        lblFooter = new javax.swing.JLabel();
+        findCaseFooter1 = new ca.scamshield.support.FindCaseFooter();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Scam Shield - Victim Support");
 
+        supportDottedPanel1.setOpaque(false);
+
         pnlHeader.setBackground(new java.awt.Color(30, 58, 95));
+        pnlHeader.setOpaque(false);
         pnlHeader.setPreferredSize(new java.awt.Dimension(800, 90));
         pnlHeader.setLayout(new java.awt.BorderLayout());
-
-        lblTitle.setBackground(new java.awt.Color(36, 119, 116));
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
-        lblTitle.setForeground(new java.awt.Color(255, 255, 255));
-        lblTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblTitle.setText("Find a\n Case\n");
-        lblTitle.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 0, 0, 0));
-        pnlHeader.add(lblTitle, java.awt.BorderLayout.CENTER);
-
-        lblSubtitle.setBackground(new java.awt.Color(36, 119, 116));
-        lblSubtitle.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        lblSubtitle.setForeground(new java.awt.Color(200, 215, 235));
-        lblSubtitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblSubtitle.setText("Search,view guidance and manage a case\n");
-        lblSubtitle.setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 12, 0));
-        pnlHeader.add(lblSubtitle, java.awt.BorderLayout.SOUTH);
+        pnlHeader.add(findCaseHeader1, java.awt.BorderLayout.CENTER);
 
         pnlButtons.setOpaque(false);
         pnlButtons.setLayout(new java.awt.GridBagLayout());
 
-        btnBack.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        btnBack.setForeground(new java.awt.Color(0, 51, 102));
+        btnBack.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnBack.setForeground(new java.awt.Color(27, 75, 128));
         btnBack.setText("Back to Support Menu");
         btnBack.setFocusPainted(false);
         btnBack.setMaximumSize(new java.awt.Dimension(165, 26));
@@ -113,6 +101,7 @@ public class FindCaseFrame extends javax.swing.JFrame {
         pnlButtons.add(btnBack, gridBagConstraints);
 
         jText.setFont(new java.awt.Font("Liberation Sans", 1, 13)); // NOI18N
+        jText.setForeground(new java.awt.Color(0, 153, 51));
         jText.setText("Case Details & Recovery Guidance");
         gridBagConstraints = new java.awt.GridBagConstraints();
         gridBagConstraints.gridx = 0;
@@ -149,9 +138,11 @@ public class FindCaseFrame extends javax.swing.JFrame {
         gridBagConstraints.insets = new java.awt.Insets(15, 10, 0, 50);
         pnlButtons.add(txtCaseId, gridBagConstraints);
 
-        btnMarkResolved.setBackground(new java.awt.Color(0, 153, 153));
-        btnMarkResolved.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        btnMarkResolved.setBackground(new java.awt.Color(27, 75, 128));
+        btnMarkResolved.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnMarkResolved.setForeground(new java.awt.Color(255, 255, 255));
         btnMarkResolved.setText("Mark Resolved");
+        btnMarkResolved.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
         btnMarkResolved.setFocusPainted(false);
         btnMarkResolved.setMaximumSize(new java.awt.Dimension(165, 26));
         btnMarkResolved.setMinimumSize(new java.awt.Dimension(165, 26));
@@ -165,9 +156,11 @@ public class FindCaseFrame extends javax.swing.JFrame {
         gridBagConstraints.insets = new java.awt.Insets(5, 3, 15, 8);
         pnlButtons.add(btnMarkResolved, gridBagConstraints);
 
-        btnSearch.setBackground(new java.awt.Color(0, 153, 153));
-        btnSearch.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        btnSearch.setBackground(new java.awt.Color(27, 75, 128));
+        btnSearch.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnSearch.setForeground(new java.awt.Color(255, 255, 255));
         btnSearch.setText("Search");
+        btnSearch.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(27, 75, 128)));
         btnSearch.setFocusPainted(false);
         btnSearch.setMaximumSize(new java.awt.Dimension(165, 26));
         btnSearch.setMinimumSize(new java.awt.Dimension(165, 26));
@@ -200,7 +193,8 @@ public class FindCaseFrame extends javax.swing.JFrame {
         gridBagConstraints.insets = new java.awt.Insets(20, 5, 25, 5);
         pnlButtons.add(jResultBox, gridBagConstraints);
 
-        btnDelete.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        btnDelete.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnDelete.setForeground(new java.awt.Color(27, 75, 128));
         btnDelete.setText("Delete");
         btnDelete.setFocusPainted(false);
         btnDelete.setMaximumSize(new java.awt.Dimension(165, 26));
@@ -216,69 +210,133 @@ public class FindCaseFrame extends javax.swing.JFrame {
         gridBagConstraints.insets = new java.awt.Insets(5, 3, 15, 8);
         pnlButtons.add(btnDelete, gridBagConstraints);
 
-        pnlFooter.setBackground(new java.awt.Color(30, 58, 95));
+        pnlFooter.setBackground(new java.awt.Color(255, 255, 255));
+        pnlFooter.setForeground(new java.awt.Color(27, 75, 128));
+        pnlFooter.setOpaque(false);
         pnlFooter.setPreferredSize(new java.awt.Dimension(800, 40));
         pnlFooter.setLayout(new java.awt.BorderLayout());
+        pnlFooter.add(findCaseFooter1, java.awt.BorderLayout.CENTER);
 
-        lblFooter.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        lblFooter.setForeground(new java.awt.Color(200, 215, 235));
-        lblFooter.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblFooter.setText("SDG 16 - Peace, Justice and Strong Institutions");
-        pnlFooter.add(lblFooter, java.awt.BorderLayout.CENTER);
+        javax.swing.GroupLayout supportDottedPanel1Layout = new javax.swing.GroupLayout(supportDottedPanel1);
+        supportDottedPanel1.setLayout(supportDottedPanel1Layout);
+        supportDottedPanel1Layout.setHorizontalGroup(
+            supportDottedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(supportDottedPanel1Layout.createSequentialGroup()
+                .addGroup(supportDottedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                    .addComponent(pnlFooter, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 791, Short.MAX_VALUE)
+                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, supportDottedPanel1Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addGroup(supportDottedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                            .addComponent(pnlButtons, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                            .addComponent(pnlHeader, javax.swing.GroupLayout.DEFAULT_SIZE, 785, Short.MAX_VALUE))))
+                .addContainerGap(38, Short.MAX_VALUE))
+        );
+        supportDottedPanel1Layout.setVerticalGroup(
+            supportDottedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(supportDottedPanel1Layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(pnlHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(pnlButtons, javax.swing.GroupLayout.DEFAULT_SIZE, 423, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(pnlFooter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
+        );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
-                layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addComponent(pnlHeader, javax.swing.GroupLayout.DEFAULT_SIZE, 814, Short.MAX_VALUE)
-                        .addComponent(pnlFooter, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGroup(layout.createSequentialGroup()
-                                .addContainerGap()
-                                .addComponent(pnlButtons, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addContainerGap())
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(supportDottedPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
-                layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGroup(layout.createSequentialGroup()
-                                .addComponent(pnlHeader, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(pnlButtons, javax.swing.GroupLayout.DEFAULT_SIZE, 423, Short.MAX_VALUE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(pnlFooter, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(supportDottedPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(0, 0, Short.MAX_VALUE))
         );
 
-        setBounds(0, 0, 814, 608);
+        setBounds(0, 0, 839, 635);
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnBackActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBackActionPerformed
+        if(parentWindow != null){
+            parentWindow.setVisible(true);
+        }else{
         SupportMenuFrame menu = new SupportMenuFrame();
         menu.setLocationRelativeTo(this);
         menu.setVisible(true);
+        }
         this.dispose();
     }//GEN-LAST:event_btnBackActionPerformed
 
     private void btnMarkResolvedActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMarkResolvedActionPerformed
-        if (txtCaseId.getText().trim().isEmpty()) {
+        String caseId=txtCaseId.getText().trim();
+        
+        if (caseId.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Enter a case ID first.");
-
-        } else {
-            jTextArea1.append("\nStatus: Reolved");
+            return;
+        } 
+        if(caseList.markCaseResolved(caseId)){
+            try{
+                caseList.saveToFile();
+            } catch (IOException e){
+                JOptionPane.showMessageDialog(this,"Could not save resolved case.");
+                return;         
+            }
+            jTextArea1.setText(caseList.findById(caseId).toString());
+            JOptionPane.showMessageDialog(this,"Case marked as resolved,");
+        }else{
+            jTextArea1.setText("No case found with ID: " + caseId);
         }//GEN-LAST:event_btnMarkResolvedActionPerformed
     }
 
     private void btnSearchActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSearchActionPerformed
         String caseId = txtCaseId.getText().trim();
+        String message;
         if (caseId.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Enter a case ID.");
-        } else {
-            jTextArea1.setText("Searching for Case ID: " + caseId);
-        }
+            return;
+        } 
+        SupportCase supportCase=caseList.findById(caseId);
+        if(supportCase == null){
+            jTextArea1.setText("No Case found with ID: " + caseId);
+            return;
+            }
+         if(supportCase.isResolved()){
+                message="This case is resolved,";
+            }else{
+                message="This case is still open.";
+            }
+            jTextArea1.setText(message + "\n\n" +supportCase.toString());
+                  
+                    
     }//GEN-LAST:event_btnSearchActionPerformed
 
     private void btnDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnDeleteActionPerformed
+        String caseId=txtCaseId.getText().trim();
+        
+        if(caseId.isEmpty()){
+             JOptionPane.showMessageDialog(this, "Enter a case ID first.");
+             return;
+        }
+        if(caseList.removeCase(caseId)){
+            try{
+                caseList.saveToFile();
+            }catch (IOException e){
+                 JOptionPane.showMessageDialog(this, "Could not save changes.");
+                 return;
+            }
         txtCaseId.setText("");
         jTextArea1.setText("");
-        JOptionPane.showMessageDialog(this, "Case details cleared.");
+        JOptionPane.showMessageDialog(this, "Case deleted successfully.");
+    }else{
+        jTextArea1.setText("No case found with ID: "+ caseId);
+        }
     }//GEN-LAST:event_btnDeleteActionPerformed
 
     private void txtCaseIdActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCaseIdActionPerformed
@@ -318,17 +376,17 @@ public class FindCaseFrame extends javax.swing.JFrame {
     private javax.swing.JButton btnDelete;
     private javax.swing.JButton btnMarkResolved;
     private javax.swing.JButton btnSearch;
+    private ca.scamshield.support.FindCaseFooter findCaseFooter1;
+    private ca.scamshield.support.FindCaseHeader findCaseHeader1;
     private javax.swing.JScrollPane jResultBox;
     private javax.swing.JLabel jText;
     private javax.swing.JTextArea jTextArea1;
     private javax.swing.JLabel lblCaseId;
-    private javax.swing.JLabel lblFooter;
-    private javax.swing.JLabel lblSubtitle;
-    private javax.swing.JLabel lblTitle;
     private javax.swing.JPanel pnlButtons;
     private javax.swing.JPanel pnlContent;
     private javax.swing.JPanel pnlFooter;
     private javax.swing.JPanel pnlHeader;
+    private ca.scamshield.support.SupportDottedPanel supportDottedPanel1;
     private javax.swing.JTextField txtCaseId;
     // End of variables declaration//GEN-END:variables
 }

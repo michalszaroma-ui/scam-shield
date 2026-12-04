@@ -39,7 +39,7 @@ public class JobScamCase extends SupportCase{
     public String toString() {
         return super.toString()
                 + "\nCase Type: Job Scam"
-                + "\nPaymentMethod: "+ companyName
+                + "\nCompanyName: "+ companyName
                 + "\nAmountLost:EUR "+ amountPaid
                 + "\nRecovery Advice: " + getRecoveryAdvice(); 
     }

@@ -248,8 +248,8 @@ public class OpenCaseFrame extends javax.swing.JFrame {
                 .addGroup(supportDottedPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(supportDottedPanel1Layout.createSequentialGroup()
                         .addGap(14, 14, 14)
-                        .addComponent(btnBack, javax.swing.GroupLayout.PREFERRED_SIZE, 184, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(61, 61, 61)
+                        .addComponent(btnBack, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(53, 53, 53)
                         .addComponent(btnGenerateId, javax.swing.GroupLayout.PREFERRED_SIZE, 166, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(btnClear, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -329,7 +329,7 @@ public class OpenCaseFrame extends javax.swing.JFrame {
     private void btnOpenCaseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnOpenCaseActionPerformed
         String selected=(String) jCaseType.getSelectedItem();
         if(jCaseType.getSelectedIndex() <= 0 ||selected == null || selected.isBlank()){
-            JOptionPane.showMessageDialog(this,"Select a case type).");
+            JOptionPane.showMessageDialog(this,"Select a case type");
             jCaseType.requestFocusInWindow();
             return;
         }
@@ -343,12 +343,12 @@ public class OpenCaseFrame extends javax.swing.JFrame {
         
         //If a required field is empty, show a message and return focus to that field
         if(description.isEmpty()){
-             JOptionPane.showMessageDialog(this,"Enter a case description).");
+             JOptionPane.showMessageDialog(this,"Enter a case description.");
              txtDescription.requestFocusInWindow();
              return;
         }
         if(detail.isEmpty()){
-             JOptionPane.showMessageDialog(this,"Enter a case detail).");
+             JOptionPane.showMessageDialog(this,"Enter case details.");
              txtPlatformName.requestFocusInWindow();
              return;
         }

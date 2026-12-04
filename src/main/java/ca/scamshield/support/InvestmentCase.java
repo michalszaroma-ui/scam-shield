@@ -11,16 +11,17 @@ package ca.scamshield.support;
 
 public class InvestmentCase extends SupportCase{
     
+    //Identifies the class version when saving and loading cases
     private static final long serialVersionUID=1L;
     
     private String investmentPlatform;
-    private double amountLost;
+    private double amountPaid;
     
     public InvestmentCase(String caseId, String description,String investmentPlatform,double amountPaid){
         super(caseId,description);
         //Remove extra spaces from start and end in the investment platform name
         this.investmentPlatform=investmentPlatform.trim();
-        this.amountLost=amountLost;
+        this.amountPaid=amountPaid;
     }
     
    
@@ -39,7 +40,7 @@ public class InvestmentCase extends SupportCase{
         return super.toString()
                 + "\nCase Type: Investment Case"
                 + "\nInvestmentPlatform: "+ investmentPlatform
-                + "\nAmountLost:EUR "+ amountLost
+                + "\nAmountPaid:EUR "+ amountPaid
                 + "\nRecovery Advice: " + getRecoveryAdvice(); 
     }
     

@@ -1,23 +1,28 @@
 /*
  * SubmitReportGUI.java
- * Rev 2.0
- * 07/11/2026
- * @author Inès Khabkhabi - x________
+ * Rev 3.0
+ * 28/11/2026
+ * @author Inès Khabkhabi - x25116169@student.ncirl.ie
  *
  * Form 1 of the Scam Reports section: the user enters the details of a scam.
  * The fields match the attributes of ScamReport and its three subclasses
  * (PhishingReport, PhoneScamReport, FakeWebsiteReport) from our class diagram.
- * Saving the report will be added in Checkpoint 3.
+ * Submitting checks the input, creates the right subclass, adds it to the
+ * ReportList and saves the list to the file.
  */
 package ca.scamshield.reports;
 
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
-import javax.swing.BorderFactory;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
@@ -126,7 +131,8 @@ public class SubmitReportGUI extends JFrame {
         c.fill = GridBagConstraints.HORIZONTAL;
         c.weightx = 1;
         form.add(pnlExtraDetails, c);
-                JPanel formHolder = ReportsStyle.transparentPanel();       // keeps the form at the top
+
+        JPanel formHolder = ReportsStyle.transparentPanel();       // keeps the form at the top
         formHolder.setLayout(new BorderLayout());
         formHolder.add(form, BorderLayout.NORTH);
         add(formHolder, BorderLayout.CENTER);
@@ -183,7 +189,7 @@ public class SubmitReportGUI extends JFrame {
 
         c.gridx = 0;
         JComponent label = ReportsStyle.createLabel(labelText);
-        label.setPreferredSize(new java.awt.Dimension(190, 24));
+        label.setPreferredSize(new Dimension(190, 24));
         panel.add(label, c);
 
         c.gridx = 1;
@@ -205,12 +211,88 @@ public class SubmitReportGUI extends JFrame {
         cards.show(pnlExtraDetails, scamType);
     }
 
+    /** Checks the form, creates the right type of report, adds it to the list and saves it. */
     private void submitReport() {
-        // Placeholder for Checkpoint 2. In Checkpoint 3 this will create a
-        // PhishingReport / PhoneScamReport / FakeWebsiteReport and add it to ReportList.
+        String name = read(txtReporterName);
+        String date = read(txtDate);
+        String description = clean(txtDescription.getText());
+
+        // ---- validation: stop if something important is missing or wrong ----
+        if (name.isEmpty() || date.isEmpty() || description.isEmpty()) {
+            showError("Please fill in your name, the date and a description.");
+            return;
+        }
+        if (!isValidDate(date)) {
+            showError("Please enter a real date that is not in the future, as dd/mm/yyyy (for example 05/11/2026).");
+            return;
+        }
+
+        // ---- load the saved reports so the new one is added to them ----
+        ReportList reportList = new ReportList();
+        reportList.loadFromFile();
+        String id = reportList.nextReportId();
+        String type = (String) cmbScamType.getSelectedItem();
+        String contact = (String) cmbContactMethod.getSelectedItem();
+
+        // ---- create the right subclass for the chosen type ----
+        ScamReport report;
+        if (PHISHING.equals(type)) {
+            if (!read(txtSenderEmail).matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
+                showError("Please enter the sender's email address, for example name@example.com.");
+                return;
+            }
+            report = new PhishingReport(id, name, date, description, contact,
+                    read(txtSenderEmail), read(txtSuspiciousLink));
+        } else if (PHONE.equals(type)) {
+            if (!read(txtPhoneNumber).matches("\\+?[0-9 ]{7,15}")) {
+                showError("Please enter the phone number that contacted you (digits only, for example 0871234567).");
+                return;
+            }
+            report = new PhoneScamReport(id, name, date, description, contact,
+                    read(txtPhoneNumber), read(txtCallerClaimedToBe));
+        } else {
+            if (read(txtWebsiteUrl).isEmpty()) {
+                showError("Please enter the website address.");
+                return;
+            }
+            report = new FakeWebsiteReport(id, name, date, description, contact,
+                    read(txtWebsiteUrl), chkMoneyPaid.isSelected());
+        }
+
+        // ---- add to the ArrayList and save to the file ----
+        reportList.addReport(report);
+        reportList.saveToFile();
+
         JOptionPane.showMessageDialog(this,
-                "Report form complete. Saving reports will be added in Checkpoint 3.",
-                "Submit Report", JOptionPane.INFORMATION_MESSAGE);
+                "Thank you. Your report " + id + " was saved.\nRisk level: " + report.getRiskLevel(),
+                "Report submitted", JOptionPane.INFORMATION_MESSAGE);
+        clearForm();
+    }
+
+    /** True if the text is a real date in the form dd/mm/yyyy and is not in the future. */
+    private boolean isValidDate(String text) {
+        try {
+            LocalDate date = LocalDate.parse(text,
+                    DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT));
+            return !date.isAfter(LocalDate.now());
+        } catch (DateTimeParseException e) {
+            return false;                                   // e.g. 31/02/2026 or "yesterday"
+        }
+    }
+
+    /** Reads a text field, ready to be saved. */
+    private String read(JTextField field) {
+        return clean(field.getText());
+    }
+
+    /** "|" separates the fields in reports.txt and each report is one line,
+     *  so neither may appear inside the text the user typed. */
+    private String clean(String text) {
+        return text.trim().replace("|", "/").replace("\n", " ");
+    }
+
+    private void showError(String message) {
+        JOptionPane.showMessageDialog(this, message, "Missing information", JOptionPane.WARNING_MESSAGE);
     }
 
     private void clearForm() {

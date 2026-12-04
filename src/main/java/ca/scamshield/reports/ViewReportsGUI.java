@@ -1,18 +1,20 @@
 /*
  * ViewReportsGUI.java
- * Rev 2.0
- * 07/11/2026
- * @author Inès Khabkhabi 
+ * Rev 3.0
+ * 28/11/2026
+ * @author Inès Khabkhabi - x25116169@student.ncirl.ie
  *
- * Form 2 of the Scam Reports section: the user searches the reports by
- * keyword or type, sees each report's risk level, and can delete a report.
- * The table shows example rows for now; real reports from ReportList and the
- * search / delete logic will be added in Checkpoint 3.
+ * Form 2 of the Scam Reports section: shows every saved report with its risk
+ * level, lets the user search by keyword and/or type, see all the details of
+ * one report, and delete a report. The reports come from ReportList, which
+ * loads them from reports.txt.
  */
 package ca.scamshield.reports;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
+import java.util.ArrayList;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -31,14 +33,22 @@ public class ViewReportsGUI extends JFrame {
     private JTextField txtSearch;
     private JComboBox<String> cmbFilterType;
     private JButton btnSearch;
+    private JButton btnShowAll;
     private JTable tblReports;
     private DefaultTableModel tableModel;
+    private JButton btnDetails;
     private JButton btnDelete;
     private JButton btnBack;
+    private ReportList reportList;
 
     public ViewReportsGUI() {
         ReportsStyle.setUpFrame(this, "View & Search Reports");
         initComponents();
+
+        // Load the saved reports and show them all when the screen opens
+        reportList = new ReportList();
+        reportList.loadFromFile();
+        showReports(reportList.getAllReports());
     }
 
     private void initComponents() {
@@ -46,20 +56,21 @@ public class ViewReportsGUI extends JFrame {
                 BorderLayout.NORTH);
 
         // ---------- search bar ----------
-        txtSearch = new JTextField(18);
+        txtSearch = new JTextField(16);
         txtSearch.setFont(ReportsStyle.LABEL_FONT);
         txtSearch.setBorder(ReportsStyle.fieldBorder());
         cmbFilterType = new JComboBox<>(new String[]{"All types", "Phishing email", "Phone scam", "Fake website"});
         btnSearch = ReportsStyle.createPrimaryButton("Search");
+        btnShowAll = ReportsStyle.createButton("Show All");
 
         JPanel searchBar = ReportsStyle.transparentPanel();
         searchBar.setLayout(new FlowLayout(FlowLayout.LEFT, 8, 4));
-        searchBar.add(ReportsStyle.createHeading("Search"));
-        searchBar.add(ReportsStyle.createLabel("  Keyword"));
+        searchBar.add(ReportsStyle.createLabel("Keyword"));
         searchBar.add(txtSearch);
         searchBar.add(ReportsStyle.createLabel("  Type"));
         searchBar.add(cmbFilterType);
         searchBar.add(btnSearch);
+        searchBar.add(btnShowAll);
 
         // ---------- table of reports ----------
         String[] columns = {"Report ID", "Type", "Date", "Reporter", "Risk level"};
@@ -69,18 +80,13 @@ public class ViewReportsGUI extends JFrame {
                 return false;                         // the table is for viewing only
             }
         };
-        // Example rows so the screen shows what it will look like (marked as examples)
-        tableModel.addRow(new Object[]{"R001 (example)", "Phishing email", "02/11/2026", "Sample user", "High"});
-        tableModel.addRow(new Object[]{"R002 (example)", "Phone scam", "03/11/2026", "Sample user", "Medium"});
-        tableModel.addRow(new Object[]{"R003 (example)", "Fake website", "04/11/2026", "Sample user", "High"});
-
         tblReports = new JTable(tableModel);
         tblReports.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         ReportsStyle.styleTable(tblReports);
 
         JScrollPane tableScroll = new JScrollPane(tblReports);
         tableScroll.setBorder(BorderFactory.createLineBorder(ReportsStyle.LINE));
-        tableScroll.getViewport().setBackground(java.awt.Color.WHITE);
+        tableScroll.getViewport().setBackground(Color.WHITE);
 
         JPanel centre = ReportsStyle.transparentPanel();
         centre.setLayout(new BorderLayout(0, 6));
@@ -89,12 +95,14 @@ public class ViewReportsGUI extends JFrame {
         add(centre, BorderLayout.CENTER);
 
         // ---------- buttons and footer ----------
+        btnDetails = ReportsStyle.createPrimaryButton("View Details");
         btnDelete = ReportsStyle.createButton("Delete Selected");
         btnBack = ReportsStyle.createButton("Back");
         JPanel buttons = ReportsStyle.transparentPanel();
         buttons.setLayout(new FlowLayout(FlowLayout.RIGHT, 10, 8));
         buttons.add(btnBack);
         buttons.add(btnDelete);
+        buttons.add(btnDetails);
 
         JPanel bottom = ReportsStyle.transparentPanel();
         bottom.setLayout(new BorderLayout());
@@ -104,27 +112,82 @@ public class ViewReportsGUI extends JFrame {
 
         // ---------- events ----------
         btnSearch.addActionListener(e -> searchReports());
+        btnShowAll.addActionListener(e -> showAllReports());
+        btnDetails.addActionListener(e -> showSelectedDetails());
         btnDelete.addActionListener(e -> deleteSelectedReport());
         btnBack.addActionListener(e -> backToReportsMenu());
     }
 
+    /** Fills the table with the given reports (used for "show all" and for search results). */
+    private void showReports(ArrayList<ScamReport> list) {
+        tableModel.setRowCount(0);                       // empty the table first
+        for (ScamReport r : list) {
+            tableModel.addRow(new Object[]{r.getReportId(), r.getType(), r.getDateReported(),
+                r.getReporterName(), r.getRiskLevel()}); // getRiskLevel(): each subclass answers differently
+        }
+    }
+
+    private void showAllReports() {
+        txtSearch.setText("");
+        cmbFilterType.setSelectedIndex(0);
+        showReports(reportList.getAllReports());
+    }
+
+    /** Search by type, then narrow down by keyword if one was typed. */
     private void searchReports() {
-        // Placeholder: in Checkpoint 3 this will call ReportList.searchByKeyword / searchByType
-        JOptionPane.showMessageDialog(this,
-                "Searching will be added in Checkpoint 3.",
-                "Search Reports", JOptionPane.INFORMATION_MESSAGE);
+        String keyword = txtSearch.getText().trim();
+        String type = (String) cmbFilterType.getSelectedItem();
+
+        // Copy into a new list so searching never changes the real list of reports
+        ArrayList<ScamReport> results = new ArrayList<>("All types".equals(type)
+                ? reportList.getAllReports()
+                : reportList.searchByType(type));
+
+        if (!keyword.isEmpty()) {
+            results.retainAll(reportList.searchByKeyword(keyword));   // keep only reports found by both
+        }
+        showReports(results);
+        if (results.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "No reports match your search.",
+                    "Search Reports", JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+
+    /** The ID of the report selected in the table, or null if none is selected. */
+    private String selectedReportId() {
+        int row = tblReports.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Select a report in the table first.",
+                    "No report selected", JOptionPane.WARNING_MESSAGE);
+            return null;
+        }
+        return (String) tableModel.getValueAt(row, 0);
+    }
+
+    /** Shows every detail of the selected report, including the details of its own type. */
+    private void showSelectedDetails() {
+        String id = selectedReportId();
+        if (id == null) {
+            return;
+        }
+        ScamReport report = reportList.findById(id);
+        if (report != null) {
+            JOptionPane.showMessageDialog(this, report.getDetails(),
+                    "Report " + id, JOptionPane.INFORMATION_MESSAGE);
+        }
     }
 
     private void deleteSelectedReport() {
-        if (tblReports.getSelectedRow() == -1) {
-            JOptionPane.showMessageDialog(this, "Select a report in the table first.",
-                    "Delete Report", JOptionPane.WARNING_MESSAGE);
+        String id = selectedReportId();
+        if (id == null) {
             return;
         }
-        // Placeholder: in Checkpoint 3 this will call ReportList.removeReport(reportId)
-        JOptionPane.showMessageDialog(this,
-                "Deleting reports will be added in Checkpoint 3.",
-                "Delete Report", JOptionPane.INFORMATION_MESSAGE);
+        int answer = JOptionPane.showConfirmDialog(this, "Delete report " + id + "?",
+                "Delete Report", JOptionPane.YES_NO_OPTION);
+        if (answer == JOptionPane.YES_OPTION && reportList.removeReport(id)) {
+            reportList.saveToFile();
+            showReports(reportList.getAllReports());
+        }
     }
 
     private void backToReportsMenu() {

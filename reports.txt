@@ -1,0 +1,1 @@
+Phishing email|R001|Lolo|01/12/2026|test@mail.com|Email|lolo@gmail.com|

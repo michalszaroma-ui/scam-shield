@@ -1,8 +1,8 @@
 /*
  * ReportsStyle.java
- * Rev 4.0
- * 07/11/2026
- * @author Inès Khabkhabi 
+ * Rev 4.1
+ * 28/11/2026
+ * @author Inès Khabkhabi - x25116169@student.ncirl.ie
  *
  * Holds the colours, fonts and reusable pieces used by every Scam Reports screen.
  * The look matches our Scam Shield project proposal: a white page with a light
@@ -16,11 +16,13 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Image;
 import java.net.URL;
 import javax.swing.BorderFactory;
+import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -79,7 +81,23 @@ public final class ReportsStyle {
         page.setBorder(BorderFactory.createEmptyBorder(14, 34, 10, 34));
         frame.setContentPane(page);
     }
-        /**
+
+    /** The Scam Shield logo, or its name in blue if the image file is missing. */
+    public static JLabel createLogo(int height) {
+        JLabel logo = new JLabel();
+        URL logoUrl = ReportsStyle.class.getResource("/images/ScamShield_Logo.png");
+        if (logoUrl != null) {
+            Image small = new ImageIcon(logoUrl).getImage().getScaledInstance(-1, height, Image.SCALE_SMOOTH);
+            logo.setIcon(new ImageIcon(small));
+        } else {
+            logo.setText("Scam Shield");
+            logo.setFont(TITLE_FONT);
+            logo.setForeground(LOGO_BLUE);
+        }
+        return logo;
+    }
+
+    /**
      * Top of each screen: the logo, the screen title in blue with a green line under it,
      * and a light-green bar saying which section this is and what the screen does.
      */
@@ -87,16 +105,7 @@ public final class ReportsStyle {
         JPanel header = transparentPanel();
         header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
 
-        JLabel logo = new JLabel();
-        URL logoUrl = ReportsStyle.class.getResource("/images/ScamShield_Logo.png");
-        if (logoUrl != null) {
-            Image small = new ImageIcon(logoUrl).getImage().getScaledInstance(-1, 46, Image.SCALE_SMOOTH);
-            logo.setIcon(new ImageIcon(small));
-        } else {
-            logo.setText("Scam Shield");                 // if the logo file is missing, show the name
-            logo.setFont(TITLE_FONT);
-            logo.setForeground(LOGO_BLUE);
-        }
+        JLabel logo = createLogo(46);
 
         JLabel titleLabel = new JLabel(title);
         titleLabel.setFont(TITLE_FONT);
@@ -105,8 +114,8 @@ public final class ReportsStyle {
 
         JPanel greenLine = new JPanel();
         greenLine.setBackground(LOGO_GREEN);
-        greenLine.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE, 2));
-        greenLine.setPreferredSize(new java.awt.Dimension(10, 2));
+        greenLine.setMaximumSize(new Dimension(Integer.MAX_VALUE, 2));
+        greenLine.setPreferredSize(new Dimension(10, 2));
 
         JLabel infoBar = new JLabel("<html><b>Scam Reports</b>&nbsp;&nbsp;" + subtitle + "</html>");
         infoBar.setFont(LABEL_FONT);
@@ -114,7 +123,7 @@ public final class ReportsStyle {
         infoBar.setOpaque(true);
         infoBar.setBackground(INFO_GREEN);
         infoBar.setBorder(BorderFactory.createEmptyBorder(5, 8, 5, 8));
-        infoBar.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE, 30));
+        infoBar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
 
         for (JLabel l : new JLabel[]{logo, titleLabel, infoBar}) {
             l.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -124,9 +133,9 @@ public final class ReportsStyle {
         header.add(logo);
         header.add(titleLabel);
         header.add(greenLine);
-        header.add(javax.swing.Box.createVerticalStrut(10));
+        header.add(Box.createVerticalStrut(10));
         header.add(infoBar);
-        header.add(javax.swing.Box.createVerticalStrut(8));
+        header.add(Box.createVerticalStrut(8));
         return header;
     }
 
@@ -176,6 +185,20 @@ public final class ReportsStyle {
         return button;
     }
 
+    /** A large menu button with a bold title and a short description under it. */
+    public static JButton createMenuButton(String title, String description) {
+        JButton button = baseButton("<html><center><b>" + title + "</b><br>"
+                + "<span style='font-weight:normal'>" + description + "</span></center></html>");
+        button.setFont(LABEL_FONT);
+        button.setBackground(Color.WHITE);
+        button.setForeground(LOGO_BLUE);
+        button.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 4, 1, 1, LOGO_GREEN),   // green edge on the left
+                BorderFactory.createEmptyBorder(10, 20, 10, 20)));
+        button.setPreferredSize(new Dimension(380, 64));
+        return button;
+    }
+
     private static JButton baseButton(String text) {
         JButton button = new JButton(text);
         button.setFont(BUTTON_FONT);
@@ -205,9 +228,7 @@ public final class ReportsStyle {
         table.setFont(LABEL_FONT);
         table.setRowHeight(26);
         table.setGridColor(LINE);
-        table.getTableHeader().setFont(BUTTON_FONT);
-        table.getTableHeader().setBackground(LOGO_BLUE);
-        table.getTableHeader().setForeground(Color.WHITE);
+        table.getTableHeader().setReorderingAllowed(false);
         table.getTableHeader().setDefaultRenderer(new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable t, Object value, boolean selected,
